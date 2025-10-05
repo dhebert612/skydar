@@ -1,0 +1,21 @@
+# Starlight vs Citylight Project
+
+## Data
+Stars Data Set: https://gaia.ari.uni-heidelberg.de/gaiasky/repository/basedata/v057_20250717/
+
+Light Pollution Data Set: https://globeatnight.org/maps-data/
+
+## Visualizations
+From the exact spot on the map the user chooses, they get to see how many stars appear in a natural dark sky. They can also see how city lights wash them out. The purpose of this is to show the user the impact light pollution can have on our naked eye's view to the sky at specific times, and specific places. We want to convey a story of how our ancestors used to see the world, and how we see it now (Barely any stars, with intense light pollution).
+
+## Views
+
+## Functionality 
+Inside the program, the user can toggle a button that shows the sky WITH and WITHOUT light pollution.
+They will also be hovering over the stars and get additional information on them.
+
+## Features And Prioritization
+The core features will be the map spot selection to be able to get to any location the user wishes. From there, it must display the stars and the light pollution. Therefore, we also really want to add the toggle button to show sky with and without sky pollution.
+The addition information on the stars when hovering over them are not core features. It would be a very fun feature that can add a lot more personality and story to our program, however, if we don't have time to implement it, then the program will still be functionable enough.
+
+## Dependencies
