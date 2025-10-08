@@ -19,3 +19,7 @@ The core features will be the map spot selection to be able to get to any locati
 The addition information on the stars when hovering over them are not core features. It would be a very fun feature that can add a lot more personality and story to our program, however, if we don't have time to implement it, then the program will still be functionable enough.
 
 ## Dependencies
+
+- React-Leaflet     [Interactive Map]
+- Luxon             [Date & Time]
+- Astronomy Engine  [Calculations of Positions of planets based on time and place]
