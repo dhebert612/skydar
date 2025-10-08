@@ -8,6 +8,20 @@ Light Pollution Data Set: https://globeatnight.org/maps-data/
 ## Visualizations
 From the exact spot on the map the user chooses, they get to see how many stars appear in a natural dark sky. They can also see how city lights wash them out. The purpose of this is to show the user the impact light pollution can have on our naked eye's view to the sky at specific times, and specific places. We want to convey a story of how our ancestors used to see the world, and how we see it now (Barely any stars, with intense light pollution).
 
+## API
+
+1. /api/stars – Get visible stars by location
+    Method: GET
+    Description: Returns a list of stars visible from a given latitude, longitude and time.
+
+2. /api/pollution – Get light pollution data by location
+    Method: GET
+    Description: Returns the light pollution index for a specific coordinate and time.
+
+3. /api/constellations - Gets all constellations
+    Method: Get
+    Descriptions: Returns all the constellations for a specific cordinate and time.g
+
 ## Views
 Desktop View
     Our app has two main panels displayed side by side:
