@@ -1,0 +1,19 @@
+{
+  "name": "520-project-ionita-hebert-nadarajah",
+  "version": "1.0.0",
+  "description": "Mongo, Express, React & Node",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/dawson-cst-cohort-2026/520/section1/teams/Team-F13/520-project-ionita-hebert-nadarajah.git"
+  },
+  "author": "Andy, David, Sriraam",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/dawson-cst-cohort-2026/520/section1/teams/Team-F13/520-project-ionita-hebert-nadarajah/issues"
+  },
+  "homepage": "https://gitlab.com/dawson-cst-cohort-2026/520/section1/teams/Team-F13/520-project-ionita-hebert-nadarajah#readme"
+}
