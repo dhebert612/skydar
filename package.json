@@ -4,6 +4,8 @@
   "description": "Mongo, Express, React & Node",
   "main": "index.js",
   "scripts": {
+    "start": "cd server && node bin/www",
+    "build": "cd client && npm install && npm run build && cd ../server && npm install",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
