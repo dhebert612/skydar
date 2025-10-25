@@ -1,7 +1,13 @@
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
+import { altAzToCanvasPolar } from '../utils/coords.mjs';
 
 const router = express.Router();
+
+// Default canvas settings
+const CX = 250;
+const CY = 250;
+const RADIUS = 200;
 
 // Returns list of planets visible above the horizon at the given location
 router.get('/api/planets/visible', (req, res) => {
