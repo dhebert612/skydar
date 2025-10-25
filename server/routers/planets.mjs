@@ -25,7 +25,22 @@ router.get('/api/planets/visible', (req, res) => {
     return res.status(404).json({ message: 'No planets visible' });
   }
 
-  res.json({ planets: visiblePlanets });
+  // Convert to (x, y) canvas coordinates for each planet in JSON response
+  const planetsWithCoords = visiblePlanets.map((planet) => {
+    const { x, y } = altAzToCanvasPolar(
+      { altDeg: planet.altDeg, azDeg: planet.azDeg },
+      { cx: CX, cy: CY, radius: RADIUS }
+    );
+    return {
+      name: planet.name,
+      x,
+      y,
+      mag: planet.mag,
+      distanceKm: planet.distanceKm,
+    };
+  });
+
+  res.json({ planets: planetsWithCoords });
 });
 
 export default router;
