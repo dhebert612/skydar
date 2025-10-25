@@ -1,3 +1,8 @@
+import express from 'express';
+import { planetsAbove } from './wherever-davids-function-is.mjs';
+
+const router = express.Router();
+
 router.get('/api/planets/visible', (req, res) => {
   const { lat, lon } = req.query;
 
@@ -10,3 +15,5 @@ router.get('/api/planets/visible', (req, res) => {
 
   res.json({ planets: visiblePlanets });
 });
+
+export default router;
