@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 export default function PlanetCanvas() {
+  const canvasRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -18,17 +19,46 @@ export default function PlanetCanvas() {
       try {
         const { latitude, longitude } = pos.coords;
         const res = await fetch(`/api/planets/visible?lat=${latitude}&lon=${longitude}`);
-
         if (!res.ok) throw new Error("Failed to load planets");
-        
         const data = await res.json();
-        console.log("Fetched planets:", data.planets);
+        drawPlanets(data.planets);
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     });
+  }
+
+// SOURCE: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API
+  function drawPlanets(planets) {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    const { width, height } = canvas;
+
+    ctx.clearRect(0, 0, width, height);
+
+    // Draw sky dome outline
+    const cx = width / 2;
+    const cy = height / 2;
+    const radius = Math.min(cx, cy) - 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = "#555";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Draw planets
+    for (const p of planets) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFD27F";
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(p.name, p.x + 8, p.y);
+    }
   }
 
   return (
@@ -43,6 +73,7 @@ export default function PlanetCanvas() {
       </button>
       {error && <p className="planet-error">{error}</p>}
       <canvas
+        ref={canvasRef}
         id="planet-canvas"
         width={500}
         height={500}
