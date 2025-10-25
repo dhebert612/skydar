@@ -1,6 +1,7 @@
 import express from 'express';
 import compression from 'compression';
 import planetsRouter from './routers/planets.mjs';
+import lightPollutionRouter from './routers/lightPollution.mjs';
 
 const app = express();
 const PORT = 3000;
@@ -8,6 +9,7 @@ const PORT = 3000;
 app.use(compression());
 
 app.use(planetsRouter);
+app.use('/api', lightPollutionRouter);
 
 app.use((req, res, next) => {
   const err = new Error(`Not Found: ${req.method} ${req.originalUrl}`);
