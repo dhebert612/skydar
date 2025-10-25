@@ -3,6 +3,7 @@ import {Observer, AstroTime, Equator, Horizon, Illumination}  from 'astronomy-en
 //Kilometer per astronomical unit
 //Which is based on the avg distance from earth to sun
 const KM_PER_AU = 149_597_870.7;
+const PLANETS = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'pluto'];
 
 function planetAt(name, lat, lon, isoDate) {
   //Observer is location which we want to observe planets
@@ -32,3 +33,18 @@ function planetAt(name, lat, lon, isoDate) {
   };
 }
 
+function planetsAbove(lat, lon, isoDate) {
+  const out = [];
+  const altMin = 2;
+  for (const p of PLANETS) {
+    try {
+      const rec = planetAt(p, lat, lon, isoDate);
+      if (rec.alt_deg >= altMin) out.push(rec);
+    } catch {
+      continue;
+    }
+  }
+  return out;
+}
+
+export {planetsAbove};
