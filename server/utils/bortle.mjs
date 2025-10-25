@@ -1,3 +1,8 @@
+// Converts limiting magnitude values to Bortle scale classes and descriptions.
+// The Bortle scale measures night-sky brightness from B1 (darkest) to B9 (brightest).
+// Reference: https://en.wikipedia.org/wiki/Bortle_scale
+
+// List of Bortle classes with minimum limiting magnitude and short description
 const BORTLE_SCALE = [
   { class: 'B1', minMag: 7.6, description: 'Excellent dark-sky site' },
   { class: 'B2', minMag: 7.1, description: 'Truly dark rural sky' },
@@ -10,9 +15,13 @@ const BORTLE_SCALE = [
   { class: 'B9', minMag: 3.0, description: 'Inner-city sky; only brightest stars visible' },
 ];
 
+// Determines the Bortle class and description based on the limiting magnitude value
 export function getBortle(limitingMag) {
+  // Go through the scale and find the first class that matches the magnitude
   for (const b of BORTLE_SCALE) {
     if (limitingMag >= b.minMag) return { class: b.class, description: b.description };
   }
+
+  // Default to B9 if no suitable class is found (very bright skies)
   return { class: 'B9', description: 'Inner-city sky; only brightest stars visible' };
 }
