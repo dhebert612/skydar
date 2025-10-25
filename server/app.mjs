@@ -25,8 +25,21 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
+});
+
+process.on('SIGTERM', () => {
+  server.close(() => {
+    console.debug('HTTP server closed (SIGTERM)');
+  });
+});
+
+process.on('SIGINT', () => {
+  server.close(() => {
+    console.debug('HTTP server closed (SIGINT)');
+    process.exit(0);
+  });
 });
 
 export default app;
