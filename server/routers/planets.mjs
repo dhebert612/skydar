@@ -53,7 +53,7 @@ function validateVisibleParams(req, res, next) {
 }
 
 // Returns list of planets visible above the horizon at the given location
-router.get('/api/planets/visible', validateVisibleParams, (req, res) => {
+router.get('/api/v1/planets/visible', validateVisibleParams, (req, res) => {
   const { lat, lon, isoDate, altMin } = req.visibleQuery;
   const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
 

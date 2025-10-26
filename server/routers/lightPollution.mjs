@@ -14,7 +14,7 @@ const cache = new Map();
  * GET /lightpollution?lat=..&lon=..
  * Returns the nearest light pollution observation and its Bortle classification.
  */
-router.get('/lightpollution', async (req, res) => {
+router.get('/api/v1/lightpollution', async (req, res) => {
   const { lat, lon } = req.query;
 
   // Ensure latitude and longitude are provided
