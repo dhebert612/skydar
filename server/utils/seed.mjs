@@ -33,9 +33,9 @@ async function seed() {
     const lightData = JSON.parse(lightRaw);
 
     // Validate: Latitude and Longitude must exist and be numbers
-    const validLight = lightData
-      .filter(d => d.Latitude && d.Longitude && !isNaN(d.Latitude) && !isNaN(d.Longitude))
-      .map(d => ({
+    const validLight = lightData.
+      filter(d => d.Latitude && d.Longitude && !isNaN(d.Latitude) && !isNaN(d.Longitude)).
+      map(d => ({
         ...d,
         location: {
           type: 'Point',
