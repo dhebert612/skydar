@@ -1,4 +1,5 @@
 import {Observer, AstroTime, Equator, Horizon, Illumination}  from 'astronomy-engine';
+import { altAzToCanvasPolar } from './coords.mjs';
 
 //Kilometer per astronomical unit
 //Which is based on the avg distance from earth to sun
@@ -11,7 +12,6 @@ function planetAt(name, lat, lon, isoDate) {
   //Normalize time output for astro-engine.
   const time = new AstroTime(isoDate instanceof Date ? isoDate : new Date(isoDate));
 
-  //Use 
   const OF_DATE = true;
   //Include tiny shifts due to earths motion for more precision.
   const ABERRATION = true;
@@ -33,12 +33,15 @@ function planetAt(name, lat, lon, isoDate) {
   };
 }
 
-function planetsAbove(lat, lon, isoDate, altMin) {
+function planetsAbove(lat, lon, isoDate, altMin = 2) {
   const out = [];
   for (const p of PLANETS) {
     try {
       const rec = planetAt(p, lat, lon, isoDate);
-      if (rec.altDeg >= altMin) out.push(rec);
+      if (rec.altDeg >= altMin){
+        const { x, y } = altAzToCanvasPolar({ altDeg: rec.altDeg, azDeg: rec.azDeg });
+        out.push({ ...rec, x, y });
+      }
     } catch {
       continue;
     }

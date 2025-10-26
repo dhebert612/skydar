@@ -1,13 +1,7 @@
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
-import { altAzToCanvasPolar } from '../utils/coords.mjs';
 
 const router = express.Router();
-
-// Default canvas settings
-const CX = 250;
-const CY = 250;
-const RADIUS = 200;
 
 function validateVisibleParams(req, res, next) {
   const { lat, lon, isoDate, altMin } = req.query;
@@ -23,7 +17,7 @@ function validateVisibleParams(req, res, next) {
     return res.status(400).json({ error: 'lon must be a number between -180 and 180' });
   }
 
-  let when = new Date().toISOString();
+  let when = new Date();
   if(isoDate !== undefined){
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) {
@@ -53,21 +47,8 @@ router.get('/api/planets/visible', validateVisibleParams, (req, res) => {
 
   const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
 
-  const planetsWithCoords = visiblePlanets.map((planet) => {
-    const { x, y } = altAzToCanvasPolar(
-      { altDeg: planet.altDeg, azDeg: planet.azDeg },
-      { cx: CX, cy: CY, radius: RADIUS }
-    );
-    return {
-      name: planet.name,
-      x,
-      y,
-      mag: planet.mag,
-      distanceKm: planet.distanceKm,
-    };
-  });
 
-  res.json({ planets: planetsWithCoords });
+  res.json({ planets: visiblePlanets });
 });
 
 export default router;
