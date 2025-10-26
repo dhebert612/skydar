@@ -1,5 +1,16 @@
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
+import read  from '../utils/load.mjs';
+
+const catalog = await read('db/planets.json');
+const META_BY_NAME = new Map(
+  (catalog.objects || []).map(o => [o.name.toLowerCase(), {
+    wikiname: o.wikiname ?? o.name,
+    colour: o.color,
+    size: o.size,
+    absMag: o.absMag
+  }])
+);
 
 const router = express.Router();
 
@@ -44,11 +55,21 @@ function validateVisibleParams(req, res, next) {
 // Returns list of planets visible above the horizon at the given location
 router.get('/api/planets/visible', validateVisibleParams, (req, res) => {
   const { lat, lon, isoDate, altMin } = req.visibleQuery;
-
   const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
 
+  const planets = visiblePlanets.map(p => {
+    const meta = META_BY_NAME.get(p.name.toLowerCase());
+    return {
+      name: p.name,
+      mag: p.mag,
+      distanceKm: p.distanceKm,
+      altDeg: p.altDeg,
+      azDeg: p.azDeg,
+      ...(meta ?? {})
+    };
+  });
 
-  res.json({ planets: visiblePlanets });
+  res.json({ planets: planets });
 });
 
 export default router;
