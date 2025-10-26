@@ -22,11 +22,8 @@ let META_BY_NAME = new Map();
       }])
     );
 
-    console.log('Planet metadata loaded from DB');
   } catch (err) {
     console.error('Error loading planet metadata from DB:', err);
-  } finally {
-    if (db) await db.close();
   }
 })();
 

@@ -83,8 +83,6 @@ router.get('/v1/lightpollution', async (req, res) => {
   } catch (err) {
     console.error('Error fetching light pollution data:', err);
     res.status(500).json({ error: 'Failed to fetch light pollution data' });
-  } finally {
-    if (db) await db.close();
   }
 });
 

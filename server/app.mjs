@@ -2,6 +2,7 @@ import express from 'express';
 import compression from 'compression';
 import planetsRouter from './routers/planets.mjs';
 import lightPollutionRouter from './routers/lightPollution.mjs';
+import { db } from './db/db.mjs';
 
 const app = express();
 const PORT = 3000;
@@ -29,17 +30,21 @@ const server = app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
 
-process.on('SIGTERM', () => {
-  server.close(() => {
-    console.debug('HTTP server closed (SIGTERM)');
-  });
-});
+async function shutdown(signal) {
+  console.debug(`${signal} received: closing server and DB...`);
+  try {
+    await db.close();
+    server.close(() => {
+      console.debug('HTTP server closed');
+      process.exit(0);
+    });
+  } catch (err) {
+    console.error('Error during shutdown:', err);
+    process.exit(1);
+  }
+}
 
-process.on('SIGINT', () => {
-  server.close(() => {
-    console.debug('HTTP server closed (SIGINT)');
-    process.exit(0);
-  });
-});
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
 
 export default app;
