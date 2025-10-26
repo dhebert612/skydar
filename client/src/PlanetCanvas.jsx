@@ -30,6 +30,15 @@ export default function PlanetCanvas() {
     });
   }
 
+  function toCssColor(colour, fallback = 'rgba(255,210,127,1)') {
+  if (!Array.isArray(colour) || colour.length < 3) return fallback;
+  const [r, g, b, a = 1] = colour;
+  const R = Math.round(r * 255);
+  const G = Math.round(g * 255);
+  const B = Math.round(b * 255);
+  return `rgba(${R}, ${G}, ${B}, ${a})`;
+}
+
 // SOURCE: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API
   function drawPlanets(planets) {
     const canvas = canvasRef.current;
@@ -52,7 +61,7 @@ export default function PlanetCanvas() {
     for (const p of planets) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#FFD27F";
+      ctx.fillStyle = toCssColor(p.colour);
       ctx.fill();
 
       ctx.fillStyle = "#FFFFFF";

@@ -60,11 +60,7 @@ router.get('/api/planets/visible', validateVisibleParams, (req, res) => {
   const planets = visiblePlanets.map(p => {
     const meta = META_BY_NAME.get(p.name.toLowerCase());
     return {
-      name: p.name,
-      mag: p.mag,
-      distanceKm: p.distanceKm,
-      altDeg: p.altDeg,
-      azDeg: p.azDeg,
+      ...p,
       ...(meta ?? {})
     };
   });
