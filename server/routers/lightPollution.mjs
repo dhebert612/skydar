@@ -1,20 +1,17 @@
 // Handles requests to get light pollution data based on latitude and longitude.
 
 import express from 'express';
-import read from '../utils/load.mjs'; 
-import { haversineDistance } from '../utils/haversine.mjs'; 
+import { db } from '../db/db.mjs';
+import { haversineDistance } from '../utils/haversine.mjs';
 import { getBortle } from '../utils/bortle.mjs';
 
 const router = express.Router();
 
-// Simple in-memory cache to store GaN2024 data once loaded
-const cache = new Map();
-
 /**
- * GET /lightpollution?lat=..&lon=..
+ * GET /api/v1/lightpollution?lat=..&lon=..
  * Returns the nearest light pollution observation and its Bortle classification.
  */
-router.get('/api/v1/lightpollution', async (req, res) => {
+router.get('/v1/lightpollution', async (req, res) => {
   const { lat, lon } = req.query;
 
   // Ensure latitude and longitude are provided
@@ -32,16 +29,18 @@ router.get('/api/v1/lightpollution', async (req, res) => {
   const userLon = parseFloat(lon);
 
   try {
-    // Try retrieving GaN2024 data from cache; load from file if not cached
-    let GAN_DATA = cache.get('GaN2024');
-    if (!GAN_DATA) {
-      GAN_DATA = await read('db/GaN2024.json');
-      cache.set('GaN2024', GAN_DATA);
-      console.log('GaN2024.json loaded into server cache');
+    await db.connect('Skydar');
+    await db.setCollection('lightpollution');  
+
+    // Get all documents (we'll compute closest using haversine)
+    const allData = await db.collection.find().toArray();
+
+    if (!allData.length) {
+      return res.status(404).json({ error: 'No light pollution data found' });
     }
 
-    // Start with the first observation as the initial "closest" point
-    let closest = GAN_DATA[0];
+    // Find the closest point
+    let closest = allData[0];
     let minDist = haversineDistance(
       userLat,
       userLon,
@@ -49,8 +48,7 @@ router.get('/api/v1/lightpollution', async (req, res) => {
       parseFloat(closest.Longitude)
     );
 
-    // Iterate over all observations to find the closest match
-    for (const obs of GAN_DATA) {
+    for (const obs of allData) {
       const dist = haversineDistance(
         userLat,
         userLon,
@@ -80,12 +78,13 @@ router.get('/api/v1/lightpollution', async (req, res) => {
 
     // Enable browser-side caching for 1 hour
     res.set('Cache-Control', 'public, max-age=3600');
-
-    // Send the result as JSON
     res.json(pollutionData);
+
   } catch (err) {
-    console.error('Error reading GaN data:', err);
-    res.status(500).json({ error: 'Failed to load light pollution data' });
+    console.error('Error fetching light pollution data:', err);
+    res.status(500).json({ error: 'Failed to fetch light pollution data' });
+  } finally {
+    if (db) await db.close();
   }
 });
 
