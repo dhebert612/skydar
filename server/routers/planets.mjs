@@ -74,7 +74,7 @@ router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
     const meta = META_BY_NAME.get(p.name.toLowerCase());
     return {
       ...p,
-      ...(meta ?? {})
+      ...meta ?? {}
     };
   });
 
