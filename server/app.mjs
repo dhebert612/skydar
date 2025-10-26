@@ -8,7 +8,7 @@ const PORT = 3000;
 
 app.use(compression());
 
-app.use(planetsRouter);
+app.use('/api', planetsRouter);
 app.use('/api', lightPollutionRouter);
 
 app.use((req, res, next) => {

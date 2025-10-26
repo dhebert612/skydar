@@ -1,18 +1,34 @@
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
-import read  from '../utils/load.mjs';
-
-const catalog = await read('db/planets.json');
-const META_BY_NAME = new Map(
-  (catalog.objects || []).map(o => [o.name.toLowerCase(), {
-    wikiname: o.wikiname ?? o.name,
-    colour: o.color,
-    size: o.size,
-    absMag: o.absMag
-  }])
-);
+import { db } from '../db/db.mjs'; 
 
 const router = express.Router();
+
+// Load planet metadata from the database
+let META_BY_NAME = new Map();
+(async () => {
+  try {
+    await db.connect('Skydar');
+    await db.setCollection('planets');
+
+    const allPlanets = await db.collection.find().toArray();
+
+    META_BY_NAME = new Map(
+      allPlanets.map(o => [o.name.toLowerCase(), {
+        wikiname: o.wikiname ?? o.name,
+        colour: o.color,
+        size: o.size,
+        absMag: o.absMag
+      }])
+    );
+
+    console.log('Planet metadata loaded from DB');
+  } catch (err) {
+    console.error('Error loading planet metadata from DB:', err);
+  } finally {
+    if (db) await db.close();
+  }
+})();
 
 function validateVisibleParams(req, res, next) {
   const { lat, lon, isoDate, altMin } = req.query;
@@ -53,7 +69,7 @@ function validateVisibleParams(req, res, next) {
 }
 
 // Returns list of planets visible above the horizon at the given location
-router.get('/api/v1/planets/visible', validateVisibleParams, (req, res) => {
+router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
   const { lat, lon, isoDate, altMin } = req.visibleQuery;
   const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
 
