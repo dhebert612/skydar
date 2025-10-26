@@ -33,9 +33,8 @@ function planetAt(name, lat, lon, isoDate) {
   };
 }
 
-function planetsAbove(lat, lon, isoDate) {
+function planetsAbove(lat, lon, isoDate, altMin) {
   const out = [];
-  const altMin = 2;
   for (const p of PLANETS) {
     try {
       const rec = planetAt(p, lat, lon, isoDate);
