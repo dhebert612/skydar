@@ -1,4 +1,5 @@
-// test/lightpollution.test.mjs
+/* eslint-disable no-undef */ 
+// I had to disable no-undef because Mocha globals (describe, it) are not recognized
 import { expect } from 'chai';
 import request from 'supertest';
 import app from '../app.mjs';
