@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 import { db } from '../db/db.mjs'; 
@@ -65,20 +66,23 @@ function validateVisibleParams(req, res, next) {
   next();
 }
 
-// Returns list of planets visible above the horizon at the given location
-router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
-  const { lat, lon, isoDate, altMin } = req.visibleQuery;
-  const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
+export default function planetsRouter(db) {
 
-  const planets = visiblePlanets.map(p => {
-    const meta = META_BY_NAME.get(p.name.toLowerCase());
-    return {
-      ...p,
-      ...meta ?? {}
-    };
+  // Returns list of planets visible above the horizon at the given location
+  router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
+    const { lat, lon, isoDate, altMin } = req.visibleQuery;
+    const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
+
+    const planets = visiblePlanets.map(p => {
+      const meta = META_BY_NAME.get(p.name.toLowerCase());
+      return {
+        ...p,
+        ...meta ?? {}
+      };
+    });
+
+    res.json({ planets: planets });
   });
 
-  res.json({ planets: planets });
-});
-
-export default router;
+  return router;
+}

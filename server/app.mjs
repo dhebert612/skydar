@@ -1,6 +1,6 @@
 import express from 'express';
 import compression from 'compression';
-import planetsRouter from './routers/planets.mjs';
+import createPlanetsRouter from './routers/planets.mjs';
 import createLightPollutionRouter from './routers/lightPollution.mjs';
 import { db } from './db/db.mjs';
 
@@ -9,7 +9,7 @@ export default app;
 const PORT = 3000;
 
 app.use(compression());
-app.use('/api', planetsRouter);
+app.use('/api', createPlanetsRouter(db));
 app.use('/api', createLightPollutionRouter(db));
 
 app.use((req, res, next) => {
