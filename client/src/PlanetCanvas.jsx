@@ -18,7 +18,7 @@ export default function PlanetCanvas() {
     navigator.geolocation.getCurrentPosition(async (pos) => {
       try {
         const { latitude, longitude } = pos.coords;
-        const res = await fetch(`/api/planets/visible?lat=${latitude}&lon=${longitude}`);
+        const res = await fetch(`/api/v1/planets/visible?lat=${latitude}&lon=${longitude}`);
         if (!res.ok) throw new Error("Failed to load planets");
         const data = await res.json();
         drawPlanets(data.planets);
