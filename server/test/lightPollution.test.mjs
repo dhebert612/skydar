@@ -28,9 +28,9 @@ describe('API :: Light Pollution', () => {
     });
 
     it('should return nearest light pollution data with Bortle classification', async () => {
-      const res = await request(app)
-        .get(`${BASE}?lat=45.5017&lon=-73.5673`)
-        .expect(200);
+      const res = await request(app).
+        get(`${BASE}?lat=45.5017&lon=-73.5673`).
+        expect(200);
 
       expect(res.body).to.have.property('lat');
       expect(res.body).to.have.property('lon');
