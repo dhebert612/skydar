@@ -1,20 +1,20 @@
-import { expect } from 'chai';
-import request from 'supertest';
-import app from '../app.mjs';
+// import { expect } from 'chai';
+// import request from 'supertest';
+// import app from '../app.mjs';
 
-const MTL = { lat: 45.5017, lon: -73.5673 };
-const BASE = '/api/v1/planets';
+// const MTL = { lat: 45.5017, lon: -73.5673 };
+// const BASE = '/api/v1/planets';
 
-describe('API :: Planets', () => {
-  describe(`GET ${BASE}/visible`, () => {
-    before(() => {
-      // TODO: mock
-    });
+// describe('API :: Planets', () => {
+//   describe(`GET ${BASE}/visible`, () => {
+//     before(() => {
+//       // TODO: mock
+//     });
 
-    after(() => {
-      // TODO: cleanup/mocks restore
-    });
+//     after(() => {
+//       // TODO: cleanup/mocks restore
+//     });
 
-  });
-});
+//   });
+// });
 
