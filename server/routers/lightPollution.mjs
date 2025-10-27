@@ -39,7 +39,8 @@ router.get('/v1/lightpollution', async (req, res) => {
           $geometry: {
             type: 'Point',
             coordinates: [userLon, userLat] 
-          }
+          },
+          $maxDistance: 100000
         }
       }
     });
