@@ -1,3 +1,5 @@
+/* eslint-disable no-undef */
+/* eslint-disable no-unused-vars */
 import { expect } from 'chai';
 import request from 'supertest';
 import app from '../app.mjs';
