@@ -2,7 +2,6 @@
 
 import express from 'express';
 import { db } from '../db/db.mjs';
-import { haversineDistance } from '../utils/haversine.mjs';
 import { getBortle } from '../utils/bortle.mjs';
 
 const router = express.Router();
@@ -30,38 +29,27 @@ router.get('/v1/lightpollution', async (req, res) => {
 
   try {
     await db.connect('Skydar');
-    await db.setCollection('lightpollution');  
+    await db.setCollection('lightpollution');
 
-    // Get all documents (we'll compute closest using haversine)
-    const allData = await db.collection.find().toArray();
+    // Use $near to find the closest point (by using 2dsphere index)
+    //  --> I already created index in MongoDB shell
+    const closest = await db.collection.findOne({
+      location: {
+        $near: {
+          $geometry: {
+            type: 'Point',
+            coordinates: [userLon, userLat] 
+          },
+          $maxDistance: 100000
+        }
+      }
+    });
 
-    if (!allData.length) {
+    if (!closest) {
       return res.status(404).json({ error: 'No light pollution data found' });
     }
 
-    // Find the closest point
-    let closest = allData[0];
-    let minDist = haversineDistance(
-      userLat,
-      userLon,
-      parseFloat(closest.Latitude),
-      parseFloat(closest.Longitude)
-    );
-
-    for (const obs of allData) {
-      const dist = haversineDistance(
-        userLat,
-        userLon,
-        parseFloat(obs.Latitude),
-        parseFloat(obs.Longitude)
-      );
-      if (dist < minDist) {
-        minDist = dist;
-        closest = obs;
-      }
-    }
-
-    // Extract the limiting magnitude (how dark the sky is)
+    //Extract the limiting magnitude from the closest record
     const limitingMag = closest?.LimitingMag ? Number(closest.LimitingMag) : 0;
 
     // Get the Bortle class and description based on the limiting magnitude
