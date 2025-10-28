@@ -1,20 +1,56 @@
-// import { expect } from 'chai';
-// import request from 'supertest';
-// import app from '../app.mjs';
+/* eslint-disable no-undef */
+import { expect } from 'chai';
+import request from 'supertest';
+import express from 'express';
+import createPlanetsRouter from '../routers/planets.mjs';
 
-// const MTL = { lat: 45.5017, lon: -73.5673 };
-// const BASE = '/api/v1/planets';
+// Fake DB object
+const fakeDb = {
+  connect: async () => {},
+  setCollection: async () => {},
+  collection: {
+    find: () => ({
+      toArray: async () => [
+        { name: 'Mars', color: '#ff0000', size: 10, absMag: 1.5 },
+        { name: 'Jupiter', color: '#ffaa00', size: 30, absMag: -2.9 },
+      ],
+    }),
+  },
+};
 
-// describe('API :: Planets', () => {
-//   describe(`GET ${BASE}/visible`, () => {
-//     before(() => {
-//       // TODO: mock
-//     });
+// Create a small Express app just for testing
+const app = express();
+app.use('/api', createPlanetsRouter(fakeDb));
 
-//     after(() => {
-//       // TODO: cleanup/mocks restore
-//     });
+const BASE = '/api/v1/planets/visible';
 
-//   });
-// });
+describe('API :: Planets', () => {
+  describe(`GET ${BASE}`, () => {
 
+    it('should return 400 if lat/lon are missing', async () => {
+      const res = await request(app).get(BASE);
+      expect(res.status).to.equal(400);
+      expect(res.body.error || res.body.message).to.match(/lat|lon/i);
+    });
+
+    it('should return 400 for invalid latitude', async () => {
+      const res = await request(app).get(`${BASE}?lat=100&lon=-73.6`);
+      expect(res.status).to.equal(400);
+      expect(res.body.error).to.match(/lat/i);
+    });
+
+    it('should return 400 for invalid longitude', async () => {
+      const res = await request(app).get(`${BASE}?lat=45.5&lon=-999`);
+      expect(res.status).to.equal(400);
+      expect(res.body.error).to.match(/lon/i);
+    });
+
+    it('should return visible planets array when valid params given', async () => {
+      const res = await request(app).get(`${BASE}?lat=45.5&lon=-73.6`);
+      expect(res.status).to.equal(200);
+      expect(res.body).to.have.property('planets');
+      expect(res.body.planets).to.be.an('array');
+    });
+
+  });
+});
