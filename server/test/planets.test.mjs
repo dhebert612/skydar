@@ -22,6 +22,8 @@ const fakeDb = {
 const app = express();
 app.use('/api', createPlanetsRouter(fakeDb));
 
+const BASE = '/api/v1/planets/visible';
+
 describe('API :: Planets', () => {
   describe(`GET ${BASE}`, () => {
 
