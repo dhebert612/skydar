@@ -2,57 +2,48 @@ import { db } from '../db/db.mjs';
 import fs from 'fs/promises';
 import path from 'path';
 
-// Paths to JSON files
-const planetsPath = path.join('data', 'planets.json');
-const lightPollutionPath = path.join('data', 'GaN2024.json');
+export async function seed(providedDB, fsModule = fs) {
+  const dbInstance = providedDB || db;
+  let connectedHere = false;
 
-async function seed() {
+  // Define paths here
+  const planetsPath = path.join('data', 'planets.json');
+  const lightPollutionPath = path.join('data', 'GaN2024.json');
+
   try {
-    // Connect to MongoDB database
-    await db.connect('Skydar');
+    if (!providedDB) {
+      await dbInstance.connect('Skydar');
+      connectedHere = true;
+    }
 
     // ===== Planets Collection =====
-    await db.setCollection('planets');
-
-    const planetsRaw = await fs.readFile(planetsPath, 'utf-8');
+    await dbInstance.setCollection('planets');
+    const planetsRaw = await fsModule.readFile(planetsPath, 'utf-8');
     const planetsJSON = JSON.parse(planetsRaw);
-
-    // Planets data is under "objects"
-    const planetsData = planetsJSON.objects;
-
-    // Validate planets: must have a name and size (numeric)
-    const validPlanets = planetsData.filter(p => p.name && p.size && !isNaN(p.size));
-
-    const planetsInserted = await db.createMany(validPlanets);
+    const validPlanets = planetsJSON.objects.filter(p => p.name && p.size && !isNaN(p.size));
+    const planetsInserted = await dbInstance.createMany(validPlanets);
     console.log(`Inserted ${planetsInserted} planets`);
 
     // ===== Light Pollution Collection =====
-    await db.setCollection('lightpollution');
-
-    const lightRaw = await fs.readFile(lightPollutionPath, 'utf-8');
+    await dbInstance.setCollection('lightpollution');
+    const lightRaw = await fsModule.readFile(lightPollutionPath, 'utf-8');
     const lightData = JSON.parse(lightRaw);
-
-    // Validate: Latitude and Longitude must exist and be numbers
     const validLight = lightData.
       filter(d => d.Latitude && d.Longitude && !isNaN(d.Latitude) && !isNaN(d.Longitude)).
       map(d => ({
         ...d,
         location: {
           type: 'Point',
-          coordinates: [parseFloat(d.Longitude), parseFloat(d.Latitude)] 
+          coordinates: [parseFloat(d.Longitude), parseFloat(d.Latitude)]
         }
       }));
-
-    const lightInserted = await db.createMany(validLight);
+    const lightInserted = await dbInstance.createMany(validLight);
     console.log(`Inserted ${lightInserted} light pollution records`);
-
+    
   } catch (e) {
     console.error('Could not seed database:', e);
   } finally {
-    // Close DB connection
-    if (db) await db.close();
-    process.exit();
+    if (connectedHere) await dbInstance.close();
+    if (!providedDB) process.exit();
   }
 }
-
-seed();
