@@ -18,3 +18,6 @@ const fakeDb = {
   },
 };
 
+// Create a small Express app just for testing
+const app = express();
+app.use('/api', createPlanetsRouter(fakeDb));
