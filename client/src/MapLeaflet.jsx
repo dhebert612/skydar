@@ -1,4 +1,15 @@
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from "react-leaflet";
+import L from "leaflet";
+
+const iconUrl = new URL("leaflet/dist/images/marker-icon.png", import.meta.url).toString();
+const iconRetinaUrl = new URL("leaflet/dist/images/marker-icon-2x.png", import.meta.url).toString();
+const shadowUrl = new URL("leaflet/dist/images/marker-shadow.png", import.meta.url).toString();
+
+L.Icon.Default.mergeOptions({
+  iconUrl,
+  iconRetinaUrl,
+  shadowUrl,
+});
 
 function ClickHandler({ onChange, bounds }) {
   useMapEvents({
