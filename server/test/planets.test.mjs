@@ -21,3 +21,15 @@ const fakeDb = {
 // Create a small Express app just for testing
 const app = express();
 app.use('/api', createPlanetsRouter(fakeDb));
+
+describe('API :: Planets', () => {
+  describe(`GET ${BASE}`, () => {
+
+    it('should return 400 if lat/lon are missing', async () => {
+      const res = await request(app).get(BASE);
+      expect(res.status).to.equal(400);
+      expect(res.body.error || res.body.message).to.match(/lat|lon/i);
+    });
+
+  });
+});
