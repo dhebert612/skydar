@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 
-export default function PlanetCanvas() {
+export default function PlanetCanvas({ lat, lon }) {
   const canvasRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -9,37 +9,40 @@ export default function PlanetCanvas() {
     setLoading(true);
     setError(null);
 
-    if (!navigator.geolocation) {
-      setError("Geolocation not supported.");
+    const fetchWithCoords = async (latitude, longitude) => {
+      const res = await fetch(`/api/v1/planets/visible?lat=${latitude}&lon=${longitude}`);
+      if (!res.ok) throw new Error("Failed to load planets");
+      const data = await res.json();
+      drawPlanets(data.planets);
+    };
+
+    const latNum = Number(lat);
+    const lonNum = Number(lon);
+    if (!Number.isFinite(latNum) || !Number.isFinite(lonNum)) {
+      setError("Coordinates missing. Pick a point on the map first.");
       setLoading(false);
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(async (pos) => {
-      try {
-        const { latitude, longitude } = pos.coords;
-        const res = await fetch(`/api/v1/planets/visible?lat=${latitude}&lon=${longitude}`);
-        if (!res.ok) throw new Error("Failed to load planets");
-        const data = await res.json();
-        drawPlanets(data.planets);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    });
+    try {
+      await fetchWithCoords(latNum, lonNum);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function toCssColor(colour, fallback = 'rgba(255,210,127,1)') {
-  if (!Array.isArray(colour) || colour.length < 3) return fallback;
-  const [r, g, b, a = 1] = colour;
-  const R = Math.round(r * 255);
-  const G = Math.round(g * 255);
-  const B = Math.round(b * 255);
-  return `rgba(${R}, ${G}, ${B}, ${a})`;
-}
+  function toCssColor(colour, fallback = "rgba(255,210,127,1)") {
+    if (!Array.isArray(colour) || colour.length < 3) return fallback;
+    const [r, g, b, a = 1] = colour;
+    const R = Math.round(r * 255);
+    const G = Math.round(g * 255);
+    const B = Math.round(b * 255);
+    return `rgba(${R}, ${G}, ${B}, ${a})`;
+  }
 
-// SOURCE: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API
+  // SOURCE: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API
   function drawPlanets(planets) {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
