@@ -68,6 +68,8 @@ build-client:
 # Test Job (server)
 test-server:
   stage: test
+  variables:
+    NODE_ENV: "test"
   script:
     - cd server && npm test -- --reporter spec
   only:
