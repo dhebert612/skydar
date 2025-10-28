@@ -7,6 +7,7 @@ import createLightPollutionRouter from './routers/lightPollution.mjs';
 export function createApp(db) {
   const app = express();
 
+  app.use(express.static('../client/dist'));
   app.use(compression());
   app.use('/api', createPlanetsRouter(db));
   app.use('/api', createLightPollutionRouter(db));
