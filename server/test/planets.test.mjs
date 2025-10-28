@@ -45,5 +45,12 @@ describe('API :: Planets', () => {
       expect(res.body.error).to.match(/lon/i);
     });
 
+    it('should return visible planets array when valid params given', async () => {
+      const res = await request(app).get(`${BASE}?lat=45.5&lon=-73.6`);
+      expect(res.status).to.equal(200);
+      expect(res.body).to.have.property('planets');
+      expect(res.body.planets).to.be.an('array');
+    });
+
   });
 });
