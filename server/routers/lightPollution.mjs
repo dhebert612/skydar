@@ -2,7 +2,6 @@
 // Handles requests to get light pollution data based on latitude and longitude.
 
 import express from 'express';
-import { db } from '../db/db.mjs';
 import { getBortle } from '../utils/bortle.mjs';
 
 export default function lightPollutionRouter(db) {
