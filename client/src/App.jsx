@@ -1,4 +1,3 @@
-// src/App.jsx
 import React, { useEffect, useState } from "react";
 import "./App.css";
 import PlanetCanvas from "./PlanetCanvas.jsx";
@@ -8,9 +7,7 @@ export default function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
 
   useEffect(() => {
-    if (!selectedLocation) {
-      setSelectedLocation({ lat: 45.5017, lng: -73.5673 });
-    }
+    if (!selectedLocation) setSelectedLocation({ lat: 45.5017, lng: -73.5673 });
   }, [selectedLocation]);
 
   return (
