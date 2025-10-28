@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 import { expect } from 'chai';
 import request from 'supertest';
-import createApp from '../app.mjs';
+import { createApp } from '../app.mjs';
 
 const fakeDb = {
   connect: async () => {},
