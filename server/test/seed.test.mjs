@@ -43,4 +43,23 @@ describe('Database Seeding', function () {
     expect(fakeDB.setCollection.secondCall.calledWith('lightpollution')).to.be.true;
     expect(fakeDB.createMany.callCount).to.equal(2);
   });
+
+  it('should skip invalid planets and light pollution entries', async function () {
+    await seed(fakeDB, mockFs);
+
+    // Check planets: only valid ones are inserted
+    const planetsArg = fakeDB.createMany.firstCall.args[0];
+    expect(planetsArg).to.deep.equal([
+      { name: 'Earth', size: 1 },
+      { name: 'Mars', size: 0.53 },
+      { name: 'Jupiter', size: 11.2 }
+    ]);
+
+    // Check light pollution: only entries with valid lat/lon
+    const lightArg = fakeDB.createMany.secondCall.args[0];
+    expect(lightArg).to.deep.equal([
+      { Latitude: 45, Longitude: -73, location: { type: 'Point', coordinates: [-73, 45] } },
+      { Latitude: '90', Longitude: '180', location: { type: 'Point', coordinates: [180, 90] } }
+    ]);
+  });
 });
