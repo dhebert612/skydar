@@ -37,5 +37,11 @@ describe('API :: Planets', () => {
       expect(res.body.error).to.match(/lat/i);
     });
 
+    it('should return 400 for invalid longitude', async () => {
+      const res = await request(app).get(`${BASE}?lat=45.5&lon=-999`);
+      expect(res.status).to.equal(400);
+      expect(res.body.error).to.match(/lon/i);
+    });
+
   });
 });
