@@ -1,18 +1,28 @@
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from "react-leaflet";
 
-function ClickHandler({ onChange }) {
+function ClickHandler({ onChange, bounds }) {
   useMapEvents({
     click(e) {
-      onChange?.(e.latlng);
+      const { lat, lng } = e.latlng;
+      // Clamp coordinates to bounds
+      const clampedLat = Math.max(bounds[0][0], Math.min(lat, bounds[1][0]));
+      const clampedLng = Math.max(bounds[0][1], Math.min(lng, bounds[1][1]));
+      onChange?.({ lat: clampedLat, lng: clampedLng });
     },
   });
   return null;
 }
 
 export default function MapLeaflet({ value, onChange, className }) {
-  //Montreal default coords
+  // Montreal default coords
   const center = value ? [value.lat, value.lng] : [45.5017, -73.5673];
   const defaultZoom = 11;
+
+  // World bounds
+  const bounds = [
+    [-90, -180],
+    [90, 180],
+  ];
 
   return (
     <div className={className}>
@@ -22,20 +32,24 @@ export default function MapLeaflet({ value, onChange, className }) {
         scrollWheelZoom
         className="planet-map"
         worldCopyJump={false}
-        maxBounds={[
-        [-90, -180],
-        [90, 180],
-        ]}
+        maxBounds={bounds}
         maxBoundsViscosity={1.0}
+        minZoom={1}  
+        maxZoom={18}  
       >
         <TileLayer
           attribution="&copy; OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           noWrap={true}
         />
-        <ClickHandler onChange={onChange} />
+        <ClickHandler onChange={onChange} bounds={bounds} />
         {value && (
-          <Marker position={[value.lat, value.lng]}>
+          <Marker
+            position={[
+              Math.max(bounds[0][0], Math.min(value.lat, bounds[1][0])),
+              Math.max(bounds[0][1], Math.min(value.lng, bounds[1][1])),
+            ]}
+          >
             <Popup>
               <div className="planet-popup">
                 <div className="planet-popup-title">Observation point</div>
