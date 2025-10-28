@@ -1,20 +1,20 @@
-// import { expect } from 'chai';
-// import request from 'supertest';
-// import app from '../app.mjs';
+/* eslint-disable no-undef */
+import { expect } from 'chai';
+import request from 'supertest';
+import express from 'express';
+import createPlanetsRouter from '../routers/planets.mjs';
 
-// const MTL = { lat: 45.5017, lon: -73.5673 };
-// const BASE = '/api/v1/planets';
-
-// describe('API :: Planets', () => {
-//   describe(`GET ${BASE}/visible`, () => {
-//     before(() => {
-//       // TODO: mock
-//     });
-
-//     after(() => {
-//       // TODO: cleanup/mocks restore
-//     });
-
-//   });
-// });
+// Fake DB object
+const fakeDb = {
+  connect: async () => {},
+  setCollection: async () => {},
+  collection: {
+    find: () => ({
+      toArray: async () => [
+        { name: 'Mars', color: '#ff0000', size: 10, absMag: 1.5 },
+        { name: 'Jupiter', color: '#ffaa00', size: 30, absMag: -2.9 },
+      ],
+    }),
+  },
+};
 
