@@ -29,3 +29,26 @@
   background: radial-gradient(circle at 50% 45%, #0f1826 0%, #0b1220 45%, #070d18 100%);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 40px rgba(0, 150, 255, 0.05);
 }
+
+/* Map shell */
+.map-panel { /* optional layout container */ }
+
+/* The wrapper around MapContainer in your JSX */
+.map-wrapper {
+  /* pick any height you want */
+  height: 420px;
+  width: 100%;
+  position: relative;
+}
+
+/* The MapContainer gets this className in your code */
+.planet-map {
+  height: 100%;
+  width: 100%;
+}
+
+/* Optional: make it obvious during debugging */
+.planet-map {
+  /* border: 1px solid var(--border, #444); */
+}
+
