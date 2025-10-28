@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 // Handles requests to get light pollution data based on latitude and longitude.
 
 import express from 'express';
