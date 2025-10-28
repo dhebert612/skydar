@@ -10,8 +10,9 @@ function ClickHandler({ onChange }) {
 }
 
 export default function MapLeaflet({ value, onChange, className }) {
+  //Montreal default coords
   const center = value ? [value.lat, value.lng] : [45.5017, -73.5673];
-  const defaultZoom = 4;
+  const defaultZoom = 11;
 
   return (
     <div className={className}>
