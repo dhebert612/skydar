@@ -21,10 +21,17 @@ export default function MapLeaflet({ value, onChange, className }) {
         zoom={defaultZoom}
         scrollWheelZoom
         className="planet-map"
+        worldCopyJump={false}
+        maxBounds={[
+        [-90, -180],
+        [90, 180],
+        ]}
+        maxBoundsViscosity={1.0}
       >
         <TileLayer
           attribution="&copy; OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          noWrap={true}
         />
         <ClickHandler onChange={onChange} />
         {value && (
