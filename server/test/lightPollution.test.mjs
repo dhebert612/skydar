@@ -10,7 +10,7 @@ const fakeDb = {
   setCollection: async () => {},
   collection: {
     findOne: async () => ({
-      LimitingMag: 4.5, 
+      LimitingMag: 4.5,
     }),
   },
 };
@@ -40,6 +40,30 @@ describe('API :: Light Pollution', () => {
       expect(res.body.limitingMag).to.be.a('number');
       expect(res.body.bortle).to.be.a('string');
       expect(res.body.description).to.be.a('string');
+    });
+
+    it('should return 400 if latitude or longitude is missing', async () => {
+      const res1 = await request(app).get(`${BASE}?lat=45.5`);
+      expect(res1.status).to.equal(400);
+      expect(res1.body).to.have.property('error');
+
+      const res2 = await request(app).get(`${BASE}?lon=-73.6`);
+      expect(res2.status).to.equal(400);
+      expect(res2.body).to.have.property('error');
+
+      const res3 = await request(app).get(`${BASE}`);
+      expect(res3.status).to.equal(400);
+      expect(res3.body).to.have.property('error');
+    });
+
+    it('should return 400 for invalid latitude or longitude', async () => {
+      const res1 = await request(app).get(`${BASE}?lat=abc&lon=-73.6`);
+      expect(res1.status).to.equal(400);
+      expect(res1.body).to.have.property('error');
+
+      const res2 = await request(app).get(`${BASE}?lat=45.5&lon=def`);
+      expect(res2.status).to.equal(400);
+      expect(res2.body).to.have.property('error');
     });
 
   });
