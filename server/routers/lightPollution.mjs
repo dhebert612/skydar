@@ -40,7 +40,7 @@ export default function lightPollutionRouter(db) {
               type: 'Point',
               coordinates: [userLon, userLat] 
             },
-            $maxDistance: 100000
+            $maxDistance: 500000
           }
         }
       });

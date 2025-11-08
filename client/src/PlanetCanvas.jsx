@@ -1,20 +1,26 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+/* eslint-disable no-unused-vars */
 
 export default function PlanetCanvas({ lat, lon }) {
   const canvasRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [planets, setPlanets] = useState([]);
+  const [limitingMag, setLimitingMag] = useState(null);
+  const [bortleDescription, setBortleDescription] = useState(null);
+  const [showLightPollution, setShowLightPollution] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
-  async function loadPlanets() {
+  // reset pollution toggle when coordinates change
+  useEffect(() => {
+    setShowLightPollution(false);
+    setLimitingMag(null);
+    setBortleDescription(null);
+  }, [lat, lon]);
+
+  async function loadPlanets(withPollution = false) {
     setLoading(true);
     setError(null);
-
-    const fetchWithCoords = async (latitude, longitude) => {
-      const res = await fetch(`/api/v1/planets/visible?lat=${latitude}&lon=${longitude}`);
-      if (!res.ok) throw new Error("Failed to load planets");
-      const data = await res.json();
-      drawPlanets(data.planets);
-    };
 
     const latNum = Number(lat);
     const lonNum = Number(lon);
@@ -25,32 +31,56 @@ export default function PlanetCanvas({ lat, lon }) {
     }
 
     try {
-      await fetchWithCoords(latNum, lonNum);
+      // Fetch visible planets
+      const planetRes = await fetch(`/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}`);
+      if (!planetRes.ok) throw new Error("Failed to load planets");
+      const planetData = await planetRes.json();
+      const planetsList = planetData.planets || [];
+
+      let lm = null;
+      let description = null;
+
+      // Fetch light pollution data if enabled
+      if (withPollution) {
+        const pollutionRes = await fetch(`/api/v1/lightpollution?lat=${latNum}&lon=${lonNum}`);
+        if (pollutionRes.status === 404) {
+          setError("No light pollution data recorded for this area yet.");
+        } else if (pollutionRes.ok) {
+          const pollutionData = await pollutionRes.json();
+          lm = pollutionData.limitingMag ?? null;
+          description = pollutionData.description ?? null;
+        }
+      }
+
+      setLimitingMag(lm);
+      setBortleDescription(description);
+      setPlanets(planetsList);
+      drawPlanets(planetsList, lm);
+      setHasLoadedOnce(true);
     } catch (err) {
+      console.error(err);
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }
 
-  function toCssColor(colour, fallback = "rgba(255,210,127,1)") {
+  function toCssColor(colour, opacity = 1, fallback = "rgba(255,210,127,1)") {
     if (!Array.isArray(colour) || colour.length < 3) return fallback;
-    const [r, g, b, a = 1] = colour;
+    const [r, g, b] = colour;
     const R = Math.round(r * 255);
     const G = Math.round(g * 255);
     const B = Math.round(b * 255);
-    return `rgba(${R}, ${G}, ${B}, ${a})`;
+    return `rgba(${R}, ${G}, ${B}, ${opacity})`;
   }
 
-  // SOURCE: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API
-  function drawPlanets(planets) {
+  function drawPlanets(planets, lm) {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     const { width, height } = canvas;
-
     ctx.clearRect(0, 0, width, height);
 
-    // Draw sky dome outline
+    // Dome outline
     const cx = width / 2;
     const cy = height / 2;
     const radius = Math.min(cx, cy) - 10;
@@ -60,14 +90,24 @@ export default function PlanetCanvas({ lat, lon }) {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Draw planets
+    if (!planets.length) {
+      ctx.fillStyle = "#ff6b6b";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("No visible planets.", cx - 80, cy);
+      return;
+    }
+
     for (const p of planets) {
+      const brightnessScore = 10 + (p.absMag ?? 0);
+      const visible = lm === null || lm >= brightnessScore;
+      const alpha = visible ? 1 : 0.15;
+
       ctx.beginPath();
       ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = toCssColor(p.colour);
+      ctx.fillStyle = toCssColor(p.colour, alpha);
       ctx.fill();
 
-      ctx.fillStyle = "#FFFFFF";
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
       ctx.font = "12px sans-serif";
       ctx.fillText(p.name, p.x + 8, p.y);
     }
@@ -76,14 +116,43 @@ export default function PlanetCanvas({ lat, lon }) {
   return (
     <div id="planet-container">
       <h2 id="planet-title">Visible Planets Above You</h2>
-      <button
-        id="planet-button"
-        onClick={loadPlanets}
-        disabled={loading}
-      >
-        {loading ? "Loading..." : "Show Visible Planets"}
-      </button>
+
+      <div className="button-row">
+        <button id="planet-button" onClick={() => loadPlanets(false)} disabled={loading}>
+          {loading ? "Loading..." : "Show Visible Planets"}
+        </button>
+
+        {hasLoadedOnce && (
+          <label className="toggle-inline">
+            <input
+              type="checkbox"
+              checked={showLightPollution}
+              onChange={async () => {
+                const next = !showLightPollution;
+                setShowLightPollution(next);
+                await loadPlanets(next);
+              }}
+            />
+            Apply Light Pollution
+          </label>
+        )}
+      </div>
+
+      {limitingMag !== null && (
+        <div className="pollution-info">
+          <p>
+            <strong>Limiting Magnitude:</strong> {limitingMag}
+          </p>
+          {bortleDescription && (
+            <p>
+              <strong>Sky Quality:</strong> {bortleDescription}
+            </p>
+          )}
+        </div>
+      )}
+
       {error && <p className="planet-error">{error}</p>}
+
       <canvas
         ref={canvasRef}
         id="planet-canvas"

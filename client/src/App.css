@@ -109,3 +109,34 @@
     margin-left: 0;
   }
 }
+
+.button-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.toggle-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.toggle-inline input[type="checkbox"] {
+  accent-color: #00b4ff;
+  transform: scale(1.2);
+}
+
+.pollution-info {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  text-align: center;
+  color: #a8c9ff;
+}
+
+.pollution-info strong {
+  color: #ffffff;
+}
