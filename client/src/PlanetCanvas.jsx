@@ -153,18 +153,28 @@ export default function PlanetCanvas({ lat, lon }) {
         )}
       </div>
 
-      {limitingMag !== null && (
-        <div className="pollution-info">
-          <p>
-            <strong>Limiting Magnitude:</strong> {limitingMag}
-          </p>
-          {bortleDescription && (
-            <p style={{ color: getBortleColor(bortleLevel) }}>
-              <strong>Sky Quality:</strong> {bortleDescription}
+      <div className={`pollution-info ${limitingMag !== null ? "show" : ""}`}>
+        {limitingMag !== null ? (
+          <>
+            <p>
+              <strong>Limiting Magnitude:</strong> {limitingMag}
             </p>
-          )}
-        </div>
-      )}
+            <p style={{ color: getBortleColor(bortleLevel) }}>
+              <strong>Sky Quality:</strong>{" "}
+              {bortleDescription ?? "No data for this area."}
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              <strong>Limiting Magnitude:</strong> --
+            </p>
+            <p>
+              <strong>Sky Quality:</strong> --
+            </p>
+          </>
+        )}
+      </div>
 
       {error && <p className="planet-error">{error}</p>}
 
