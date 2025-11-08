@@ -3,8 +3,37 @@ body {
   justify-content: center;
   align-items: flex-start;
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 20%, #0b1220 0%, #060913 70%, #01030a 100%);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(11,18,32,0.9) 0%, rgba(6,9,19,0.95) 70%, #01030a 100%),
+    url("/stardust.png") repeat;
+  background-size: cover, 800px 800px;
+  background-attachment: fixed;
+  background-blend-mode: normal;
   color: #fff;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("/stardust.png") repeat;
+  background-size: 800px 800px;
+  opacity: 0.3;
+  animation: twinkle 8s ease-in-out infinite;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: screen; /* makes bright parts pop slightly */
+  filter: brightness(1.1) contrast(1.2);
+}
+
+@keyframes twinkle {
+  0%   { opacity: 0.28; transform: scale(1) translate(0, 0); }
+  25%  { opacity: 0.35; transform: scale(1.02) translate(2px, -1px); }
+  50%  { opacity: 0.4;  transform: scale(1) translate(-1px, 1px); }
+  75%  { opacity: 0.36; transform: scale(1.01) translate(1px, 1px); }
+  100% { opacity: 0.28; transform: scale(1) translate(0, 0); }
 }
 
 /* --- App shell --- */
@@ -17,6 +46,8 @@ body {
   width: 100%;
   margin: 0 auto;
   padding: 2rem;
+  position: relative;
+  z-index: 1;
 }
 
 .app-header {
