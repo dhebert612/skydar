@@ -20,12 +20,14 @@ body::before {
   inset: 0;
   background: url("/stardust.png") repeat;
   background-size: 800px 800px;
+  background-position: var(--star-x, 0px) calc(var(--star-y, 0px) + var(--star-scroll, 0px));
   opacity: 0.3;
   animation: twinkle 8s ease-in-out infinite;
   z-index: 0;
   pointer-events: none;
-  mix-blend-mode: screen; /* makes bright parts pop slightly */
+  mix-blend-mode: screen;
   filter: brightness(1.1) contrast(1.2);
+  transition: background-position 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 @keyframes twinkle {

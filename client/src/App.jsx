@@ -10,6 +10,31 @@ export default function App() {
     if (!selectedLocation) setSelectedLocation({ lat: 45.5017, lng: -73.5673 });
   }, [selectedLocation]);
 
+  useEffect(() => {
+  function handleMouseMove(e) {
+    const x = (e.clientX / window.innerWidth - 0.5) * 20;
+    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+    document.body.style.setProperty("--star-x", `${x}px`);
+    document.body.style.setProperty("--star-y", `${y}px`);
+  }
+
+  function handleScroll() {
+    const scrollY = window.scrollY * 0.1;
+    document.body.style.setProperty("--star-scroll", `${scrollY}px`);
+  }
+
+  window.addEventListener("mousemove", handleMouseMove);
+  window.addEventListener("scroll", handleScroll);
+
+  handleScroll();
+
+  return () => {
+    window.removeEventListener("mousemove", handleMouseMove);
+    window.removeEventListener("scroll", handleScroll);
+  };
+}, []);
+
+
   return (
     <div className="app">
       <header className="app-header">
