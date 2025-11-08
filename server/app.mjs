@@ -3,12 +3,25 @@ import express from 'express';
 import compression from 'compression';
 import createPlanetsRouter from './routers/planets.mjs';
 import createLightPollutionRouter from './routers/lightPollution.mjs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp(db) {
   const app = express();
 
-  app.use(express.static('../client/dist'));
   app.use(compression());
+  app.use(express.static(path.join(__dirname, '../client/dist'), {
+    maxAge: '1y',
+    immutable: true,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  }));
+
   app.use('/api', createPlanetsRouter(db));
   app.use('/api', createLightPollutionRouter(db));
 
