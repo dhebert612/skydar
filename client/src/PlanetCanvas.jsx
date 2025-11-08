@@ -8,14 +8,16 @@ export default function PlanetCanvas({ lat, lon }) {
   const [planets, setPlanets] = useState([]);
   const [limitingMag, setLimitingMag] = useState(null);
   const [bortleDescription, setBortleDescription] = useState(null);
+  const [bortleLevel, setBortleLevel] = useState(null);
   const [showLightPollution, setShowLightPollution] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
-  // reset pollution toggle when coordinates change
+  // Reset when location changes
   useEffect(() => {
     setShowLightPollution(false);
     setLimitingMag(null);
     setBortleDescription(null);
+    setBortleLevel(null);
   }, [lat, lon]);
 
   async function loadPlanets(withPollution = false) {
@@ -31,7 +33,6 @@ export default function PlanetCanvas({ lat, lon }) {
     }
 
     try {
-      // Fetch visible planets
       const planetRes = await fetch(`/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}`);
       if (!planetRes.ok) throw new Error("Failed to load planets");
       const planetData = await planetRes.json();
@@ -39,8 +40,8 @@ export default function PlanetCanvas({ lat, lon }) {
 
       let lm = null;
       let description = null;
+      let bortleCode = null;
 
-      // Fetch light pollution data if enabled
       if (withPollution) {
         const pollutionRes = await fetch(`/api/v1/lightpollution?lat=${latNum}&lon=${lonNum}`);
         if (pollutionRes.status === 404) {
@@ -49,11 +50,13 @@ export default function PlanetCanvas({ lat, lon }) {
           const pollutionData = await pollutionRes.json();
           lm = pollutionData.limitingMag ?? null;
           description = pollutionData.description ?? null;
+          bortleCode = pollutionData.bortle ?? null;
         }
       }
 
       setLimitingMag(lm);
       setBortleDescription(description);
+      setBortleLevel(bortleCode);
       setPlanets(planetsList);
       drawPlanets(planetsList, lm);
       setHasLoadedOnce(true);
@@ -63,6 +66,19 @@ export default function PlanetCanvas({ lat, lon }) {
     } finally {
       setLoading(false);
     }
+  }
+
+  // Color helper
+  function getBortleColor(code) {
+    if (!code) return "#a8c9ff";
+    const level = parseInt(code.replace(/[^\d]/g, ""), 10); // extract number from "B9"
+    if (isNaN(level)) return "#a8c9ff";
+
+    if (level <= 2) return "#4de177"; // green
+    if (level <= 4) return "#a2e34b"; // yellow-green
+    if (level <= 6) return "#f2c744"; // yellow
+    if (level <= 8) return "#ff944d"; // orange
+    return "#ff5c5c"; // red
   }
 
   function toCssColor(colour, opacity = 1, fallback = "rgba(255,210,127,1)") {
@@ -80,7 +96,6 @@ export default function PlanetCanvas({ lat, lon }) {
     const { width, height } = canvas;
     ctx.clearRect(0, 0, width, height);
 
-    // Dome outline
     const cx = width / 2;
     const cy = height / 2;
     const radius = Math.min(cx, cy) - 10;
@@ -144,7 +159,7 @@ export default function PlanetCanvas({ lat, lon }) {
             <strong>Limiting Magnitude:</strong> {limitingMag}
           </p>
           {bortleDescription && (
-            <p>
+            <p style={{ color: getBortleColor(bortleLevel) }}>
               <strong>Sky Quality:</strong> {bortleDescription}
             </p>
           )}
@@ -159,6 +174,7 @@ export default function PlanetCanvas({ lat, lon }) {
         width={500}
         height={500}
         aria-label="Sky dome"
+        data-bortle={bortleLevel || ""}
       />
     </div>
   );

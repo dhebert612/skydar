@@ -95,6 +95,26 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 40px rgba(0, 150, 255, 0.05);
 }
 
+#planet-canvas[data-bortle="B9"] {
+  box-shadow: 0 0 60px rgba(255, 80, 80, 0.25);
+}
+#planet-canvas[data-bortle="B7"],
+#planet-canvas[data-bortle="B8"] {
+  box-shadow: 0 0 60px rgba(255, 150, 80, 0.2);
+}
+#planet-canvas[data-bortle="B5"],
+#planet-canvas[data-bortle="B6"] {
+  box-shadow: 0 0 40px rgba(255, 230, 80, 0.15);
+}
+#planet-canvas[data-bortle="B3"],
+#planet-canvas[data-bortle="B4"] {
+  box-shadow: 0 0 25px rgba(150, 255, 150, 0.1);
+}
+#planet-canvas[data-bortle="B1"],
+#planet-canvas[data-bortle="B2"] {
+  box-shadow: 0 0 20px rgba(120, 255, 220, 0.1);
+}
+
 .planet-error {
   color: #ff6b6b;
 }
