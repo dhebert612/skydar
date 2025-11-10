@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./App.css";
 import PlanetCanvas from "./PlanetCanvas.jsx";
 import MapLeaflet from "./MapLeaflet.jsx";
+import Viewer from "./Viewer.jsx";
 
 export default function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -66,6 +67,7 @@ export default function App() {
         <section className="canvas-panel">
           <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} />
         </section>
+        <Viewer />
       </main>
     </div>
   );

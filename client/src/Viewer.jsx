@@ -18,7 +18,7 @@ export default function Viewer() {
           <SimpleSphere />
         </Suspense>
 
-        <OrbitControls enableZoom={false}/>
+        <OrbitControls enableDamping dampingFactor={0.05}  enableZoom={false}/>
       </Canvas>
     </div>
   )
