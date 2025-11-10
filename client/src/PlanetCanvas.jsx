@@ -3,6 +3,7 @@ import { fetchVisiblePlanets, fetchLightPollution, fetchPlanetMeta } from "./pla
 import { getBortleColor } from "./utils/colours";
 import { pickPlanetAt } from "./utils/picking";
 import { drawPlanets } from "./utils/drawPlanets";
+import { adjustPositions } from "./utils/layout";
 
 export default function PlanetCanvas({ lat, lon, setSelectedPlanet }) {
   const canvasRef = useRef(null);
@@ -64,22 +65,17 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet }) {
       setLimitingMag(lm);
       setBortleDescription(description);
       setBortleLevel(bortleCode);
-      setPlanets(planetsList);
-      drawPlanets(canvasRef.current, planetsList, lm);
+
+      const laidOut = adjustPositions(planetsList);
+      setPlanets(laidOut);
+
+      drawPlanets(canvasRef.current, laidOut, lm);
       setHasLoadedOnce(true);
     } catch (err) {
       console.error(err);
       setError(err.message);
     } finally {
       setLoading(false);
-    }
-  }
-
-  function handleMouseMove(e) {
-    const { index, dist } = pickPlanetAt(canvasRef.current, planets, e.clientX, e.clientY);
-    if (canvasRef.current) {
-      canvasRef.current.style.cursor = dist !== Infinity ? "pointer" : "default";
-      drawPlanets(canvasRef.current, planets, limitingMag, index);
     }
   }
 
@@ -100,10 +96,10 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet }) {
             tiltDeg: data.tiltDeg ?? 0
           });
         })
-        .catch(() => { });
+        .catch(() => {  });
     }
 
-    drawPlanets(canvasRef.current, planets, limitingMag, index);
+    drawPlanets(canvasRef.current, planets, limitingMag, null);
   }
 
   return (
@@ -158,7 +154,6 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet }) {
         height={500}
         aria-label="Sky dome"
         data-bortle={bortleLevel || ""}
-        onMouseMove={handleMouseMove}
         onClick={handleClick}
       />
     </div>

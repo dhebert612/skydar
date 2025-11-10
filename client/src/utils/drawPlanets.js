@@ -24,25 +24,8 @@ export function drawPlanets(canvas, planetsList, lm, hoveredIdx = null) {
     return;
   }
 
-  const adjusted = [];
-  for (const planet of planetsList) {
-    let px = Number(planet.x);
-    let py = Number(planet.y);
-    for (const placed of adjusted) {
-      const dx = px - placed.x;
-      const dy = py - placed.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 18) {
-        const angle = Math.random() * 2 * Math.PI;
-        px += Math.cos(angle) * 15;
-        py += Math.sin(angle) * 15;
-      }
-    }
-    adjusted.push({ ...planet, x: px, y: py });
-  }
-
-  for (let i = 0; i < adjusted.length; i++) {
-    const p = adjusted[i];
+  for (let i = 0; i < planetsList.length; i++) {
+    const p = planetsList[i];
     const brightnessScore = 10 + (p.absMag ?? 0);
     const visible = lm == null || lm >= brightnessScore;
     const alpha = visible ? 1 : 0.15;
