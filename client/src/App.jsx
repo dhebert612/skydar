@@ -48,6 +48,16 @@ export default function App() {
       <header className="app-header">
         <h1 className="app-title">Skydar</h1>
       </header>
+      <section className="intro-panel">
+        <h2 className="intro-title">Your Window to the Universe</h2>
+          <p className="intro-text">
+            Pick any point on Earth and uncover the planets visible above you.
+            Skydar also reveals how <strong>light pollution</strong> affects your
+            view of the night sky, helping you find the clearest spots for
+            stargazing. With the help of science and math, we can show you the
+            wonders of space!
+          </p>
+      </section>
 
       <main>
         <section className="map-panel">
@@ -89,6 +99,66 @@ export default function App() {
         </section>
         <Viewer planet={selectedPlanet}/>
       </main>
+      <footer className="app-footer">
+        <p className="footer-text">
+          Data sources:&nbsp;
+          <a
+            href="https://gaia.ari.uni-heidelberg.de/gaiasky/repository/basedata/v057_20250717/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Gaia Sky Data Repository
+          </a>{" "}
+          &amp;&nbsp;
+          <a
+            href="https://globeatnight.org/maps-data/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Globe at Night
+          </a>
+        </p>
+
+        <p className="footer-text">
+          Built with&nbsp;
+          <a
+            href="https://react.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            React
+          </a>
+          ,&nbsp;
+          <a
+            href="https://leafletjs.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Leaflet
+          </a>
+          ,&nbsp;and&nbsp;
+          <a
+            href="https://www.npmjs.com/package/astronomy-engine"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Astronomy&nbsp;Engine
+          </a>
+          &nbsp;with visual support from&nbsp;
+          <a
+            href="https://docs.pmnd.rs/react-three-fiber/getting-started/introduction"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            React&nbsp;Three&nbsp;Fiber
+          </a>.
+        </p>
+
+        <p className="footer-authors">
+          Created by <strong>Sriraam Nadarajah</strong>, <strong>Andy Ionita</strong>, and{" "}
+          <strong>David Hebert</strong>
+        </p>
+      </footer>
     </div>
   );
 }

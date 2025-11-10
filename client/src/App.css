@@ -9,6 +9,7 @@
 h1, h2, h3, .panel-title {
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 12px rgba(160, 228, 255, 0.25);
   font-weight: 600;
@@ -94,6 +95,54 @@ body::before {
   padding-bottom: 0.75rem;
 }
 
+/* === Intro Panel (Story Section) === */
+.intro-panel {
+  background: #101826;
+  border: 1px solid #2b3340;
+  border-radius: 12px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  max-width: 900px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 180, 255, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: introGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes introGlow {
+  0% {
+    box-shadow: 0 0 18px rgba(0, 180, 255, 0.08);
+  }
+  100% {
+    box-shadow: 0 0 26px rgba(0, 220, 255, 0.18);
+  }
+}
+
+
+.intro-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  background: linear-gradient(90deg, #00b4ff, #a0e4ff);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 10px rgba(160, 228, 255, 0.25);
+}
+
+.intro-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #a8c9ff;
+  opacity: 0.9;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.25);
+}
+
+.intro-text strong {
+  color: #bff6ff;
+  text-shadow: 0 0 6px rgba(0, 220, 255, 0.5);
+}
+
+
 .app-title {
   font-family: 'Orbitron', sans-serif;
   font-weight: 700;
@@ -101,7 +150,7 @@ body::before {
   letter-spacing: 2px;
   text-transform: uppercase;
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
-  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 15px rgba(160, 228, 255, 0.3);
   animation: fadeSlideIn 1.2s ease-out forwards;
@@ -154,8 +203,16 @@ body::before {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  box-shadow: 0 0 20px rgba(0, 180, 255, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: introGlow 4s ease-in-out infinite alternate;
 }
 
+.map-panel:hover,
+.canvas-panel:hover,
+.intro-panel:hover {
+  transform: translateY(-3px);
+}
 
 /* Titles / helpers */
 .panel-title {
@@ -170,36 +227,66 @@ body::before {
 
 /* Map sizing */
 .map-wrapper {
-  height: 600px;
+  height: 580px;
   width: 100%;
   position: relative;
+  overflow: hidden;
+  border-radius: 8px;
 }
+
+.planet-map .leaflet-container {
+  border-radius: 8px;
+  overflow: hidden !important;
+}
+
 .planet-map {
   height: 100%;
   width: 100%;
 }
 
-/* Coords row */
+.leaflet-container {
+  backface-visibility: hidden;
+  will-change: transform;
+  transform: translateZ(0);
+  overflow: visible;
+}
+
+.leaflet-tile-container img {
+  background: #0b1220 !important;
+}
+
 .coords-row {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin-top: 0.5rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow: hidden;
 }
+
 .coords-label {
   opacity: 0.8;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
+
 .coords-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  padding: 0.15rem 0.4rem;
-  background: #0c1320;
-  border: 1px solid #263146;
-  border-radius: 6px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.coords-clear {
-  margin-left: auto;
+
+.coords-clear,
+.coords-copy {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
+
 
 /* Planet canvas area */
 #planet-container {
@@ -292,6 +379,48 @@ body::before {
 
 .pollution-info strong {
   color: #ffffff;
+}
+
+.app-footer {
+  background: #101826;
+  border: 1px solid #2b3340;
+  border-radius: 12px;
+  padding: 1.2rem 2rem;
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 900px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 180, 255, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: introGlow 4s ease-in-out infinite alternate;
+}
+
+.app-footer:hover {
+  transform: translateY(-3px);
+}
+
+.footer-text,
+.footer-authors {
+  font-size: 0.9rem;
+  color: #a8c9ff;
+  margin: 0.4rem 0;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.2);
+}
+
+.footer-text a {
+  color: #a0e4ff;
+  text-decoration: none;
+  transition: color 0.2s ease, text-shadow 0.3s ease;
+}
+
+.footer-text a:hover {
+  color: #00b4ff;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.6);
+}
+
+.footer-authors strong {
+  color: #bff6ff;
+  text-shadow: 0 0 6px rgba(0, 220, 255, 0.5);
 }
 
 
