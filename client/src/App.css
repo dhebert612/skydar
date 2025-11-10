@@ -94,6 +94,49 @@ body::before {
   padding-bottom: 0.75rem;
 }
 
+/* === Intro Panel (Story Section) === */
+.intro-panel {
+  background: #101826;
+  border: 1px solid #2b3340;
+  border-radius: 12px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  max-width: 900px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 180, 255, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+
+.intro-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(0, 220, 255, 0.2);
+}
+
+.intro-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  background: linear-gradient(90deg, #00b4ff, #a0e4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 10px rgba(160, 228, 255, 0.25);
+}
+
+.intro-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #a8c9ff;
+  opacity: 0.9;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.25);
+}
+
+.intro-text strong {
+  color: #bff6ff;
+  text-shadow: 0 0 6px rgba(0, 220, 255, 0.5);
+}
+
+
 .app-title {
   font-family: 'Orbitron', sans-serif;
   font-weight: 700;

@@ -40,6 +40,16 @@ export default function App() {
       <header className="app-header">
         <h1 className="app-title">Skydar</h1>
       </header>
+      <section className="intro-panel">
+        <h2 className="intro-title">Your Window to the Universe</h2>
+          <p className="intro-text">
+            Pick any point on Earth and uncover the planets visible above you.
+            Skydar also reveals how <strong>light pollution</strong> affects your
+            view of the night sky, helping you find the clearest spots for
+            stargazing. With the help of science and math, we can show you the
+            wonders of space!
+          </p>
+      </section>
 
       <main>
         <section className="map-panel">
