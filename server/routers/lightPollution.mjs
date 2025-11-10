@@ -6,10 +6,28 @@ import { getBortle } from '../utils/bortle.mjs';
 export default function lightPollutionRouter(db) {
   const router = express.Router();
 
+  
   /**
-   * GET /api/v1/lightpollution?lat=..&lon=..
-   * Returns the nearest light pollution observation and its Bortle classification.
+   * @swagger
+   * /api/v1/lightpollution:
+   *   get:
+   *     summary: Get nearest light pollution data
+   *     parameters:
+   *       - in: query
+   *         name: lat
+   *         required: true
+   *         schema: { type: number }
+   *       - in: query
+   *         name: lon
+   *         required: true
+   *         schema: { type: number }
+   *     responses:
+   *       200: { description: Light pollution data returned }
+   *       400: { description: Invalid or missing lat/lon }
+   *       404: { description: No data found nearby }
+   *       500: { description: Server error }
    */
+
   router.get('/v1/lightpollution', async (req, res) => {
     const { lat, lon } = req.query;
 

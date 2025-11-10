@@ -157,6 +157,22 @@ body::before {
   transform: translateY(-10px);
 }
 
+/* Story panel */
+.story-panel {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(16,24,38,0.9), rgba(10,16,28,0.9));
+  border: 1px solid #22303f;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.story-text {
+  margin: 0.25rem 0 0.5rem 0;
+  color: #cde7ff;
+  opacity: 0.95;
+}
+
 @keyframes fadeSlideIn {
   to {
     opacity: 1;

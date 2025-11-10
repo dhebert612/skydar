@@ -16,6 +16,7 @@ const app = createApp(fakeDb);
 const BASE_LIGHT = '/api/v1/lightpollution';
 
 describe('App middleware + basic wiring', () => {
+  
   it('404 middleware: unknown route returns JSON 404 with method+url', async () => {
     const path = '/__nope__';
     const res = await request(app).get(path).expect(404);

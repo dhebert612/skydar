@@ -50,23 +50,58 @@ export default function planetsRouter(db) {
       await db.connect('Skydar');
       await db.setCollection('planets');
 
-      const allPlanets = await db.collection.find().toArray();
+      // Some test fakes provide a `collection` object that isn't a
+      // full MongoDB Collection (or setCollection)
+      // This will make it so we don't call `.find()` when it's not available
+      if (db.collection && typeof db.collection.find === 'function') {
+        const allPlanets = await db.collection.find().toArray();
 
-      META_BY_NAME = new Map(
-        allPlanets.map(o => [o.name.toLowerCase(), {
-          wikiname: o.wikiname ?? o.name,
-          colour: o.color,
-          size: o.size,
-          absMag: o.absMag
-        }])
-      );
+        META_BY_NAME = new Map(
+          allPlanets.map(o => [o.name.toLowerCase(), {
+            wikiname: o.wikiname ?? o.name,
+            colour: o.color,
+            size: o.size,
+            absMag: o.absMag
+          }])
+        );
+      } else {
+        // Skip metadata load when `find` is unavailable (tests can provide
+        // a fake DB or rely on in-test stubbing instead). Silent no-op.
+      }
 
     } catch (err) {
       console.error('Error loading planet metadata from DB:', err);
     }
   })();
 
-  // Returns list of planets visible above the horizon at the given location
+
+  /**
+   * @swagger
+   * /api/v1/planets/visible:
+   *   get:
+   *     summary: Get planets visible above the horizon
+   *     parameters:
+   *       - in: query
+   *         name: lat
+   *         required: true
+   *         schema: { type: number }
+   *       - in: query
+   *         name: lon
+   *         required: true
+   *         schema: { type: number }
+   *       - in: query
+   *         name: isoDate
+   *         schema: { type: string }
+   *       - in: query
+   *         name: altMin
+   *         schema: { type: number }
+   *     responses:
+   *       200:
+   *         description: List of visible planets
+   *       400:
+   *         description: Invalid or missing parameters
+   */
+
   router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
     const { lat, lon, isoDate, altMin } = req.visibleQuery;
     const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
