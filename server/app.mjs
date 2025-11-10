@@ -25,13 +25,6 @@ export function createApp(db) {
   app.use('/api', createPlanetsRouter(db));
   app.use('/api', createLightPollutionRouter(db));
 
-  // Test-only helper route
-  if (process.env.NODE_ENV === 'test') {
-    app.get('/__throw__', (req, res) => { 
-      throw new Error('Thrown error'); 
-    });
-  }
-
   // 404 middleware
   app.use((req, res, next) => {
     const err = new Error(`Not Found: ${req.method} ${req.originalUrl}`);
