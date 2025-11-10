@@ -7,7 +7,7 @@ import PlanetSphere from './Sphere'
 //I used this as reference for customizing the canvas
 
 export default function Viewer({ planet }) {
-    const textureURL = `../images/${planet?.name.toLowerCase() ?? 'earth'}.jpg`;
+    const textureURL = `${import.meta.env.BASE_URL}images/${(planet?.name || 'earth').toLowerCase()}.jpg`;
     const rotationHours = planet?.periodScale ?? 24;
     const tiltDeg = planet?.tiltDeg ?? 0;
 
