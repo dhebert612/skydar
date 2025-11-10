@@ -110,6 +110,41 @@ export default function App() {
           </a>
         </p>
 
+        <p className="footer-text">
+          Built with&nbsp;
+          <a
+            href="https://react.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            React
+          </a>
+          ,&nbsp;
+          <a
+            href="https://leafletjs.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Leaflet
+          </a>
+          ,&nbsp;and&nbsp;
+          <a
+            href="https://www.npmjs.com/package/astronomy-engine"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Astronomy&nbsp;Engine
+          </a>
+          &nbsp;with visual support from&nbsp;
+          <a
+            href="https://docs.pmnd.rs/react-three-fiber/getting-started/introduction"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            React&nbsp;Three&nbsp;Fiber
+          </a>.
+        </p>
+
         <p className="footer-authors">
           Created by <strong>Sriraam Nadarajah</strong>, <strong>Andy Ionita</strong>, and{" "}
           <strong>David Hebert</strong>
