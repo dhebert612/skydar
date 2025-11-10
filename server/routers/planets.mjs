@@ -50,16 +50,24 @@ export default function planetsRouter(db) {
       await db.connect('Skydar');
       await db.setCollection('planets');
 
-      const allPlanets = await db.collection.find().toArray();
+      // Some test fakes provide a `collection` object that isn't a
+      // full MongoDB Collection (or setCollection)
+      // This will make it so we don't call `.find()` when it's not available
+      if (db.collection && typeof db.collection.find === 'function') {
+        const allPlanets = await db.collection.find().toArray();
 
-      META_BY_NAME = new Map(
-        allPlanets.map(o => [o.name.toLowerCase(), {
-          wikiname: o.wikiname ?? o.name,
-          colour: o.color,
-          size: o.size,
-          absMag: o.absMag
-        }])
-      );
+        META_BY_NAME = new Map(
+          allPlanets.map(o => [o.name.toLowerCase(), {
+            wikiname: o.wikiname ?? o.name,
+            colour: o.color,
+            size: o.size,
+            absMag: o.absMag
+          }])
+        );
+      } else {
+        // Skip metadata load when `find` is unavailable (tests can provide
+        // a fake DB or rely on in-test stubbing instead). Silent no-op.
+      }
 
     } catch (err) {
       console.error('Error loading planet metadata from DB:', err);

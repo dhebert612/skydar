@@ -2,7 +2,6 @@ import { MongoClient, ServerApiVersion } from 'mongodb';
 import process from 'node:process';
 import fs from 'node:fs';
 
-const dbUrl = process.env.ATLAS_URI_PROD;
 let instance = null;
 
 class DB {

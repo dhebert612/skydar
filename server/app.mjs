@@ -25,6 +25,11 @@ export function createApp(db) {
   app.use('/api', createPlanetsRouter(db));
   app.use('/api', createLightPollutionRouter(db));
 
+  app.get('/__throw__', (req, res, next) => {
+    next(new Error('Thrown error'));
+  });
+
+
   // 404 middleware
   app.use((req, res, next) => {
     const err = new Error(`Not Found: ${req.method} ${req.originalUrl}`);
