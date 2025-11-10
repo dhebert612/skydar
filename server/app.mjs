@@ -3,7 +3,7 @@ import express from 'express';
 import compression from 'compression';
 import createPlanetsRouter from './routers/planets.mjs';
 import createLightPollutionRouter from './routers/lightPollution.mjs';
-import { swaggerUi, swaggerSpec } from './ swagger.mjs';
+import { swaggerUi, swaggerSpec } from './swagger.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
