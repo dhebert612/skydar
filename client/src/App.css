@@ -210,7 +210,7 @@ body::before {
 
 /* Map sizing */
 .map-wrapper {
-  height: 600px;
+  height: 580px;
   width: 100%;
   position: relative;
 }
@@ -332,4 +332,46 @@ body::before {
 
 .pollution-info strong {
   color: #ffffff;
+}
+
+.app-footer {
+  background: #101826;
+  border: 1px solid #2b3340;
+  border-radius: 12px;
+  padding: 1.2rem 2rem;
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 900px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0, 180, 255, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: introGlow 4s ease-in-out infinite alternate;
+}
+
+.app-footer:hover {
+  transform: translateY(-3px);
+}
+
+.footer-text,
+.footer-authors {
+  font-size: 0.9rem;
+  color: #a8c9ff;
+  margin: 0.4rem 0;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.2);
+}
+
+.footer-text a {
+  color: #a0e4ff;
+  text-decoration: none;
+  transition: color 0.2s ease, text-shadow 0.3s ease;
+}
+
+.footer-text a:hover {
+  color: #00b4ff;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.6);
+}
+
+.footer-authors strong {
+  color: #bff6ff;
+  text-shadow: 0 0 6px rgba(0, 220, 255, 0.5);
 }

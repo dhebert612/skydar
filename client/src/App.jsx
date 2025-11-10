@@ -77,6 +77,31 @@ export default function App() {
           <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} />
         </section>
       </main>
+      <footer className="app-footer">
+        <p className="footer-text">
+          Data sources:&nbsp;
+          <a
+            href="https://gaia.ari.uni-heidelberg.de/gaiasky/repository/basedata/v057_20250717/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Gaia Sky Data Repository
+          </a>{" "}
+          &amp;&nbsp;
+          <a
+            href="https://globeatnight.org/maps-data/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Globe at Night
+          </a>
+        </p>
+
+        <p className="footer-authors">
+          Created by <strong>Sriraam Nadarajah</strong>, <strong>Andy Ionita</strong>, and{" "}
+          <strong>David Hebert</strong>
+        </p>
+      </footer>
     </div>
   );
 }
