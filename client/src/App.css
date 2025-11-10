@@ -230,10 +230,29 @@ body::before {
   height: 580px;
   width: 100%;
   position: relative;
+  overflow: hidden;
+  border-radius: 8px;
 }
+
+.planet-map .leaflet-container {
+  border-radius: 8px;
+  overflow: hidden !important;
+}
+
 .planet-map {
   height: 100%;
   width: 100%;
+}
+
+.leaflet-container {
+  backface-visibility: hidden;
+  will-change: transform;
+  transform: translateZ(0);
+  overflow: visible;
+}
+
+.leaflet-tile-container img {
+  background: #0b1220 !important;
 }
 
 .coords-row {
@@ -244,17 +263,22 @@ body::before {
   margin-top: 0.5rem;
   flex-wrap: nowrap;
   width: 100%;
+  overflow: hidden;
 }
 
 .coords-label {
   opacity: 0.8;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .coords-value {
   flex: 1;
   min-width: 0;
   text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .coords-clear,

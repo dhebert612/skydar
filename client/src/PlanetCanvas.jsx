@@ -16,7 +16,6 @@ export default function PlanetCanvas({ lat, lon }) {
   useEffect(() => {
     if (lat == null || lon == null) return;
 
-
     if (hasLoadedOnce && !(lat === 45.5017 && lon === -73.5673)) {
       setHasUserSelectedPoint(true);
     }
@@ -34,7 +33,6 @@ export default function PlanetCanvas({ lat, lon }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lon, hasLoadedOnce]);
-
 
   async function loadPlanets(withPollution = false) {
     setLoading(true);
@@ -128,7 +126,35 @@ export default function PlanetCanvas({ lat, lon }) {
       return;
     }
 
-    for (const p of planets) {
+    function adjustPositions(planets) {
+      const adjusted = [];
+
+      for (const planet of planets) {
+        let { x, y } = planet;
+
+        // Check against previously placed planets
+        for (const placed of adjusted) {
+          const dx = x - placed.x;
+          const dy = y - placed.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 18) {
+            // Too close — push it slightly away at a small random angle
+            const angle = Math.random() * 2 * Math.PI;
+            x += Math.cos(angle) * 15;
+            y += Math.sin(angle) * 15;
+          }
+        }
+
+        adjusted.push({ ...planet, x, y });
+      }
+
+      return adjusted;
+    }
+
+    const adjustedPlanets = adjustPositions(planets);
+
+    for (const p of adjustedPlanets) {
       const brightnessScore = 10 + (p.absMag ?? 0);
       const visible = lm === null || lm >= brightnessScore;
       const alpha = visible ? 1 : 0.15;
@@ -178,8 +204,7 @@ export default function PlanetCanvas({ lat, lon }) {
               <strong>Limiting Magnitude:</strong> {limitingMag}
             </p>
             <p style={{ color: getBortleColor(bortleLevel) }}>
-              <strong>Sky Quality:</strong>{" "}
-              {bortleDescription ?? "No data for this area."}
+              <strong>Sky Quality:</strong> {bortleDescription ?? "No data for this area."}
             </p>
           </>
         ) : (
