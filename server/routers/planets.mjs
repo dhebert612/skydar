@@ -74,7 +74,34 @@ export default function planetsRouter(db) {
     }
   })();
 
-  // Returns list of planets visible above the horizon at the given location
+
+  /**
+   * @swagger
+   * /api/v1/planets/visible:
+   *   get:
+   *     summary: Get planets visible above the horizon
+   *     parameters:
+   *       - in: query
+   *         name: lat
+   *         required: true
+   *         schema: { type: number }
+   *       - in: query
+   *         name: lon
+   *         required: true
+   *         schema: { type: number }
+   *       - in: query
+   *         name: isoDate
+   *         schema: { type: string }
+   *       - in: query
+   *         name: altMin
+   *         schema: { type: number }
+   *     responses:
+   *       200:
+   *         description: List of visible planets
+   *       400:
+   *         description: Invalid or missing parameters
+   */
+
   router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
     const { lat, lon, isoDate, altMin } = req.visibleQuery;
     const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
