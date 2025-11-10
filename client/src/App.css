@@ -9,6 +9,7 @@
 h1, h2, h3, .panel-title {
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 12px rgba(160, 228, 255, 0.25);
   font-weight: 600;
@@ -123,7 +124,7 @@ body::before {
   font-weight: 600;
   margin-bottom: 0.75rem;
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
-  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 10px rgba(160, 228, 255, 0.25);
 }
@@ -149,7 +150,7 @@ body::before {
   letter-spacing: 2px;
   text-transform: uppercase;
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
-  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 15px rgba(160, 228, 255, 0.3);
   animation: fadeSlideIn 1.2s ease-out forwards;
