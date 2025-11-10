@@ -2,7 +2,7 @@ import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 
 const router = express.Router();
-
+const EARTH_RADIUS_KM = 6371.1;
 
 function validateVisibleParams(req, res, next) {
   const { lat, lon, isoDate, altMin } = req.query;
@@ -73,9 +73,11 @@ export default function planetsRouter(db) {
 
     const planets = visiblePlanets.map(p => {
       const meta = META_BY_NAME.get(p.name.toLowerCase());
+      const radiusScale = meta.size ? meta.size / EARTH_RADIUS_KM : 1;
       return {
         ...p,
-        ...meta ?? {}
+        ...meta,
+        radiusScale
       };
     });
 
