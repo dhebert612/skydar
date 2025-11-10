@@ -11,14 +11,30 @@ export default function PlanetCanvas({ lat, lon }) {
   const [bortleLevel, setBortleLevel] = useState(null);
   const [showLightPollution, setShowLightPollution] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  const [hasUserSelectedPoint, setHasUserSelectedPoint] = useState(false);
 
-  // Reset when location changes
   useEffect(() => {
+    if (lat == null || lon == null) return;
+
+
+    if (hasLoadedOnce && !(lat === 45.5017 && lon === -73.5673)) {
+      setHasUserSelectedPoint(true);
+    }
+
     setShowLightPollution(false);
     setLimitingMag(null);
     setBortleDescription(null);
     setBortleLevel(null);
-  }, [lat, lon]);
+  }, [lat, lon, hasLoadedOnce]);
+
+  useEffect(() => {
+    if (lat == null || lon == null) return;
+    if (!hasLoadedOnce) {
+      loadPlanets(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lat, lon, hasLoadedOnce]);
+
 
   async function loadPlanets(withPollution = false) {
     setLoading(true);
@@ -133,9 +149,11 @@ export default function PlanetCanvas({ lat, lon }) {
       <h2 id="planet-title">Visible Planets Above You</h2>
 
       <div className="button-row">
-        <button id="planet-button" onClick={() => loadPlanets(false)} disabled={loading}>
-          {loading ? "Loading..." : "Show Visible Planets"}
-        </button>
+        {hasUserSelectedPoint && (
+          <button id="planet-button" onClick={() => loadPlanets(false)} disabled={loading}>
+            {loading ? "Loading..." : "Show Visible Planets"}
+          </button>
+        )}
 
         {hasLoadedOnce && (
           <label className="toggle-inline">
