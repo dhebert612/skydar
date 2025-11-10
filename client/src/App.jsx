@@ -4,6 +4,13 @@ import PlanetCanvas from "./PlanetCanvas.jsx";
 import MapLeaflet from "./MapLeaflet.jsx";
 import Viewer from "./Viewer.jsx";
 
+const DEMO_PLANET = {
+  name: "earth",
+  radiusScale: 1,
+  periodScale: 24.623,
+  tiltDeg: 25.19,
+};
+
 export default function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
 
@@ -67,7 +74,7 @@ export default function App() {
         <section className="canvas-panel">
           <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} />
         </section>
-        <Viewer />
+        <Viewer planet={DEMO_PLANET}/>
       </main>
     </div>
   );

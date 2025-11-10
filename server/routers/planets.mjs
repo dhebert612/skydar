@@ -2,7 +2,7 @@ import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 
 const router = express.Router();
-const EARTH_RADIUS_KM = 6371.1;
+const EARTH_ROATION_PERIOUD = 23.934469591898022;
 
 function validateVisibleParams(req, res, next) {
   const { lat, lon, isoDate, altMin } = req.query;
@@ -57,7 +57,9 @@ export default function planetsRouter(db) {
           wikiname: o.wikiname ?? o.name,
           colour: o.color,
           size: o.size,
-          absMag: o.absMag
+          absMag: o.absMag,
+          period: o.rotation.period,
+          tiltDeg: o.rotation.axialTilt
         }])
       );
 
@@ -73,11 +75,11 @@ export default function planetsRouter(db) {
 
     const planets = visiblePlanets.map(p => {
       const meta = META_BY_NAME.get(p.name.toLowerCase());
-      const radiusScale = meta.size ? meta.size / EARTH_RADIUS_KM : 1;
+      const periodScale = meta.period ? meta.period / EARTH_ROATION_PERIOUD : 1;
       return {
         ...p,
         ...meta,
-        radiusScale
+        periodScale
       };
     });
 
