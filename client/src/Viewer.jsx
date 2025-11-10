@@ -8,10 +8,9 @@ import PlanetSphere from './Sphere'
 
 export default function Viewer({ planet }) {
     const textureURL = `../images/${planet?.name.toLowerCase() ?? 'earth'}.jpg`;
-    const radiusScale = planet?.radiusScale ?? 1;
     const rotationHours = planet?.periodScale ?? 24;
     const tiltDeg = planet?.tiltDeg ?? 0;
-    
+
     const fov = 45
 
   return (
@@ -24,7 +23,6 @@ export default function Viewer({ planet }) {
         <Environment preset="sunset" />
           <PlanetSphere
             textureURL={textureURL}
-            radiusScale={radiusScale}
             rotationHours={rotationHours}
             tiltDeg={tiltDeg}
           />

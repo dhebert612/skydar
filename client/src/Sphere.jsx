@@ -12,7 +12,7 @@ import { MathUtils } from 'three';
 //https://www.youtube.com/watch?v=mb7Jr8awsLI
 //For applying textures to the sphere
 
-export default function PlanetSphere({ textureURL, radiusScale, rotationHours, tiltDeg }) {
+export default function PlanetSphere({ textureURL, rotationHours, tiltDeg }) {
   const texture = useLoader(TextureLoader, textureURL)
   texture.colorSpace = SRGBColorSpace
 
@@ -26,7 +26,7 @@ export default function PlanetSphere({ textureURL, radiusScale, rotationHours, t
   })
 
   return (
-    <group rotation={[0, 0, MathUtils.degToRad(tiltDeg)]} scale={[radiusScale, radiusScale, radiusScale]}>
+    <group rotation={[0, 0, MathUtils.degToRad(tiltDeg)]}>
       <mesh ref={sphereRef}>
         <sphereGeometry args={[1, 64, 64]} />
         <meshStandardMaterial map={texture} roughness={1} metalness={0} />
