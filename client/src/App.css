@@ -73,7 +73,6 @@ body::before {
   100% { opacity: 0.28; transform: scale(1) translate(0, 0); }
 }
 
-/* --- App shell --- */
 .app {
   display: flex;
   flex-direction: column;
@@ -109,7 +108,6 @@ body::before {
   transform: translateY(-10px);
 }
 
-/* Story panel */
 .story-panel {
   width: 100%;
   background: linear-gradient(180deg, rgba(16,24,38,0.9), rgba(10,16,28,0.9));
@@ -119,6 +117,7 @@ body::before {
   margin-bottom: 1rem;
   text-align: center;
 }
+
 .story-text {
   margin: 0.25rem 0 0.5rem 0;
   color: #cde7ff;
@@ -132,7 +131,6 @@ body::before {
   }
 }
 
-/* Two-column layout: map (L) | canvas (R) */
 .app main,
 .app-main {
   display: grid;
@@ -142,54 +140,66 @@ body::before {
   justify-content: center
 }
 
-/* Panels */
 .map-panel,
 .canvas-panel {
   background: #101826;
   border: 1px solid #2b3340;
   border-radius: 12px;
   padding: 1rem 1rem 0.5rem;
-  min-height: 600px; 
+  min-height: 600px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
 }
 
-
-/* Titles / helpers */
 .panel-title {
   margin: 0 0 0.25rem 0;
   font-size: 1.1rem;
 }
+
 .panel-help {
   margin: 0 0 0.75rem 0;
   opacity: 0.8;
   font-size: 0.95rem;
 }
 
-/* Map sizing */
 .map-wrapper {
   height: 600px;
   width: 100%;
   position: relative;
 }
+
 .planet-map {
   height: 100%;
   width: 100%;
 }
 
-/* Coords row */
 .coords-row {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
-  margin-top: 0.5rem;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 0.75rem;
   flex-wrap: wrap;
+  gap: 0.5rem;
 }
+
+.coords-left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.coords-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .coords-label {
   opacity: 0.8;
 }
+
 .coords-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   padding: 0.15rem 0.4rem;
@@ -197,11 +207,7 @@ body::before {
   border: 1px solid #263146;
   border-radius: 6px;
 }
-.coords-clear {
-  margin-left: auto;
-}
 
-/* Planet canvas area */
 #planet-container {
   display: flex;
   flex-direction: column;
@@ -209,6 +215,7 @@ body::before {
   text-align: center;
   align-items: center;
 }
+
 #planet-canvas {
   display: block;
   width: 460px;
@@ -243,14 +250,10 @@ body::before {
   color: #ff6b6b;
 }
 
-/* Stack on small screens */
 @media (max-width: 900px) {
   .app main,
   .app-main {
     grid-template-columns: 1fr;
-  }
-  .coords-clear {
-    margin-left: 0;
   }
 }
 
@@ -282,7 +285,7 @@ body::before {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.4s ease, visibility 0.4s ease;
-  min-height: 3.5rem; 
+  min-height: 3.5rem;
 }
 
 .pollution-info.show {

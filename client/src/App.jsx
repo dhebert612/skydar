@@ -11,29 +11,28 @@ export default function App() {
   }, [selectedLocation]);
 
   useEffect(() => {
-  function handleMouseMove(e) {
-    const x = (e.clientX / window.innerWidth - 0.5) * 20;
-    const y = (e.clientY / window.innerHeight - 0.5) * 20;
-    document.body.style.setProperty("--star-x", `${x}px`);
-    document.body.style.setProperty("--star-y", `${y}px`);
-  }
+    function handleMouseMove(e) {
+      const x = (e.clientX / window.innerWidth - 0.5) * 20;
+      const y = (e.clientY / window.innerHeight - 0.5) * 20;
+      document.body.style.setProperty("--star-x", `${x}px`);
+      document.body.style.setProperty("--star-y", `${y}px`);
+    }
 
-  function handleScroll() {
-    const scrollY = window.scrollY * 0.1;
-    document.body.style.setProperty("--star-scroll", `${scrollY}px`);
-  }
+    function handleScroll() {
+      const scrollY = window.scrollY * 0.1;
+      document.body.style.setProperty("--star-scroll", `${scrollY}px`);
+    }
 
-  window.addEventListener("mousemove", handleMouseMove);
-  window.addEventListener("scroll", handleScroll);
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("scroll", handleScroll);
 
-  handleScroll();
+    handleScroll();
 
-  return () => {
-    window.removeEventListener("mousemove", handleMouseMove);
-    window.removeEventListener("scroll", handleScroll);
-  };
-}, []);
-
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   return (
     <div className="app">
@@ -50,29 +49,35 @@ export default function App() {
             onChange={setSelectedLocation}
             className="map-wrapper"
           />
+
           <div className="coords-row">
-            <span className="coords-label">Selected:</span>
-            <span className="coords-value">
-              {selectedLocation
-                ? `lat ${selectedLocation.lat.toFixed(4)}, lon ${selectedLocation.lng.toFixed(4)}`
-                : "—"}
-            </span>
+            <div className="coords-left">
+              <span className="coords-label">Selected:</span>
+              <span className="coords-value">
+                {selectedLocation
+                  ? `${selectedLocation.lat.toFixed(4)}, ${selectedLocation.lng.toFixed(4)}`
+                  : "—"}
+              </span>
+            </div>
 
-            <button className="coords-clear" onClick={() => setSelectedLocation(null)}>
-              Clear
-            </button>
+            <div className="coords-actions">
+              <button className="coords-clear" onClick={() => setSelectedLocation(null)}>
+                CLEAR
+              </button>
 
-            <button className="coords-copy"
-              onClick={() => {
-                if (selectedLocation) {
-                  const coords = `${selectedLocation.lat}, ${selectedLocation.lng}`;
-                  navigator.clipboard.writeText(coords);
-                }
-              }}
-            >
-              Copy
-            </button>
-
+              <button
+                className="coords-copy"
+                onClick={() => {
+                  if (selectedLocation) {
+                    navigator.clipboard.writeText(
+                      `${selectedLocation.lat},${selectedLocation.lng}`
+                    );
+                  }
+                }}
+              >
+                COPY
+              </button>
+            </div>
           </div>
         </section>
 
