@@ -57,9 +57,22 @@ export default function App() {
                 ? `lat ${selectedLocation.lat.toFixed(4)}, lon ${selectedLocation.lng.toFixed(4)}`
                 : "—"}
             </span>
+
             <button className="coords-clear" onClick={() => setSelectedLocation(null)}>
               Clear
             </button>
+
+            <button className="coords-copy"
+              onClick={() => {
+                if (selectedLocation) {
+                  const coords = `${selectedLocation.lat}, ${selectedLocation.lng}`;
+                  navigator.clipboard.writeText(coords);
+                }
+              }}
+            >
+              Copy
+            </button>
+
           </div>
         </section>
 
