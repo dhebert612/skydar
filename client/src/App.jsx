@@ -1,17 +1,17 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import PlanetCanvas from "./PlanetCanvas.jsx";
 import MapLeaflet from "./MapLeaflet.jsx";
 import Viewer from "./Viewer.jsx";
 
-const DEMO_PLANET = {
+const earth = {
   name: "earth",
-  radiusScale: 1,
-  periodScale: 24.623,
-  tiltDeg: 25.19,
+  periodScale: 23.9344696,
+  tiltDeg: 23.439,
 };
 
 export default function App() {
+  const [selectedPlanet, setSelectedPlanet] = useState(earth)
   const [selectedLocation, setSelectedLocation] = useState(null);
 
   useEffect(() => {
@@ -85,9 +85,9 @@ export default function App() {
         </section>
 
         <section className="canvas-panel">
-          <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} />
+          <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} setSelectedPlanet={setSelectedPlanet}  />
         </section>
-        <Viewer planet={DEMO_PLANET}/>
+        <Viewer planet={selectedPlanet}/>
       </main>
     </div>
   );

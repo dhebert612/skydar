@@ -1,7 +1,10 @@
 import React, { useRef, useState, useEffect } from "react";
-/* eslint-disable no-unused-vars */
+import { fetchVisiblePlanets, fetchLightPollution, fetchPlanetMeta } from "./planetsApi";
+import { getBortleColor } from "./utils/colours";
+import { pickPlanetAt } from "./utils/picking";
+import { drawPlanets } from "./utils/drawPlanets";
 
-export default function PlanetCanvas({ lat, lon }) {
+export default function PlanetCanvas({ lat, lon, setSelectedPlanet }) {
   const canvasRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -33,32 +36,24 @@ export default function PlanetCanvas({ lat, lon }) {
     }
 
     try {
-      const planetRes = await fetch(`/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}`);
-      if (!planetRes.ok) throw new Error("Failed to load planets");
-      const planetData = await planetRes.json();
-      const planetsList = planetData.planets || [];
+      const planetsList = await fetchVisiblePlanets(latNum, lonNum);
 
       let lm = null;
       let description = null;
       let bortleCode = null;
 
       if (withPollution) {
-        const pollutionRes = await fetch(`/api/v1/lightpollution?lat=${latNum}&lon=${lonNum}`);
-        if (pollutionRes.status === 404) {
-          setError("No light pollution data recorded for this area yet.");
-        } else if (pollutionRes.ok) {
-          const pollutionData = await pollutionRes.json();
-          lm = pollutionData.limitingMag ?? null;
-          description = pollutionData.description ?? null;
-          bortleCode = pollutionData.bortle ?? null;
-        }
+        const pol = await fetchLightPollution(latNum, lonNum);
+        lm = pol.limitingMag ?? null;
+        description = pol.description ?? null;
+        bortleCode = pol.bortle ?? null;
       }
 
       setLimitingMag(lm);
       setBortleDescription(description);
       setBortleLevel(bortleCode);
       setPlanets(planetsList);
-      drawPlanets(planetsList, lm);
+      drawPlanets(canvasRef.current, planetsList, lm);
       setHasLoadedOnce(true);
     } catch (err) {
       console.error(err);
@@ -68,64 +63,31 @@ export default function PlanetCanvas({ lat, lon }) {
     }
   }
 
-  // Color helper
-  function getBortleColor(code) {
-    if (!code) return "#a8c9ff";
-    const level = parseInt(code.replace(/[^\d]/g, ""), 10); // extract number from "B9"
-    if (isNaN(level)) return "#a8c9ff";
-
-    if (level <= 2) return "#4de177"; // green
-    if (level <= 4) return "#a2e34b"; // yellow-green
-    if (level <= 6) return "#f2c744"; // yellow
-    if (level <= 8) return "#ff944d"; // orange
-    return "#ff5c5c"; // red
+  function handleMouseMove(e) {
+    const { index, dist } = pickPlanetAt(canvasRef.current, planets, e.clientX, e.clientY);
+    canvasRef.current.style.cursor = dist !== Infinity ? "pointer" : "default";
+    drawPlanets(canvasRef.current, planets, limitingMag, index);
   }
 
-  function toCssColor(colour, opacity = 1, fallback = "rgba(255,210,127,1)") {
-    if (!Array.isArray(colour) || colour.length < 3) return fallback;
-    const [r, g, b] = colour;
-    const R = Math.round(r * 255);
-    const G = Math.round(g * 255);
-    const B = Math.round(b * 255);
-    return `rgba(${R}, ${G}, ${B}, ${opacity})`;
-  }
+  function handleClick(e) {
+    const { index, dist } = pickPlanetAt(canvasRef.current, planets, e.clientX, e.clientY);
+    if (dist === Infinity || index == null) return;
 
-  function drawPlanets(planets, lm) {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    const { width, height } = canvas;
-    ctx.clearRect(0, 0, width, height);
+    const p = planets[index];
+    setSelectedPlanet({ name: String(p.name).toLowerCase() });
 
-    const cx = width / 2;
-    const cy = height / 2;
-    const radius = Math.min(cx, cy) - 10;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = "#555";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    fetchPlanetMeta(p.name)
+      .then(data => {
+        setSelectedPlanet({
+          name: data.name,
+          radiusScale: data.size ?? 1,
+          periodScale: data.periodScale ?? 24,
+          tiltDeg: data.tiltDeg ?? 0
+        });
+      })
+      .catch(() => {});
 
-    if (!planets.length) {
-      ctx.fillStyle = "#ff6b6b";
-      ctx.font = "16px sans-serif";
-      ctx.fillText("No visible planets.", cx - 80, cy);
-      return;
-    }
-
-    for (const p of planets) {
-      const brightnessScore = 10 + (p.absMag ?? 0);
-      const visible = lm === null || lm >= brightnessScore;
-      const alpha = visible ? 1 : 0.15;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = toCssColor(p.colour, alpha);
-      ctx.fill();
-
-      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-      ctx.font = "12px sans-serif";
-      ctx.fillText(p.name, p.x + 8, p.y);
-    }
+    drawPlanets(canvasRef.current, planets, limitingMag, index);
   }
 
   return (
@@ -185,6 +147,8 @@ export default function PlanetCanvas({ lat, lon }) {
         height={500}
         aria-label="Sky dome"
         data-bortle={bortleLevel || ""}
+        onMouseMove={handleMouseMove}
+        onClick={handleClick}
       />
     </div>
   );
