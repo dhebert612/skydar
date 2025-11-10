@@ -235,27 +235,33 @@ body::before {
   width: 100%;
 }
 
-/* Coords row */
 .coords-row {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin-top: 0.5rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  width: 100%;
 }
+
 .coords-label {
   opacity: 0.8;
+  white-space: nowrap;
 }
+
 .coords-value {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  padding: 0.15rem 0.4rem;
-  background: #0c1320;
-  border: 1px solid #263146;
-  border-radius: 6px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
 }
-.coords-clear {
-  margin-left: auto;
+
+.coords-clear,
+.coords-copy {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
+
 
 /* Planet canvas area */
 #planet-container {
