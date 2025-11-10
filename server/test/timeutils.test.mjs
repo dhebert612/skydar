@@ -1,4 +1,4 @@
-import { adjustTimeByHours, toISODate, getCurrentTimeISO } from '../utils/TimeUtils.mjs';
+import { adjustTimeByHours, toISODate } from '../utils/TimeUtils.mjs';
 import { expect } from 'chai';
 
 describe('Time Utils', () => {
