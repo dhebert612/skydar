@@ -3,6 +3,7 @@ import express from 'express';
 import compression from 'compression';
 import createPlanetsRouter from './routers/planets.mjs';
 import createLightPollutionRouter from './routers/lightPollution.mjs';
+import { swaggerUi, swaggerSpec } from './ swagger.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -10,6 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp(db) {
   const app = express();
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   app.use(compression());
   app.use(express.static(path.join(__dirname, '../client/dist'), {
