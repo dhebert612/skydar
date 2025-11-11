@@ -40,7 +40,9 @@ export default function App() {
   const handleTimeChange = (change) => {
     let updated;
 
-    if (change === "now") {
+    if (change instanceof Date) {
+      updated = change;
+    } else if (change === "now") {
       updated = new Date();
     } else if (change === "midnight") {
       const d = new Date(selectedTime);
@@ -102,7 +104,7 @@ export default function App() {
         </section>
 
         <section className="canvas-panel">
-          <TimeSelector onTimeChange={handleTimeChange} />
+          <TimeSelector onTimeChange={handleTimeChange} currentTime={selectedTime} />
           <PlanetCanvas
             lat={selectedLocation?.lat}
             lon={selectedLocation?.lng}
