@@ -477,7 +477,7 @@ body::before {
   font-weight: 700;
   text-align: center;
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
-  -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 20px rgba(0, 180, 255, 0.4);
   margin: 0 auto 1.5rem auto;
