@@ -86,8 +86,8 @@ function makeDerivedFields(name, meta) {
   const absMag = Number(meta?.absMag);
   const period = Number(meta?.period);
 
-  const sizeVsEarth = Number.isFinite(size) ? (size / EARTH_RADIUS_KM) : null;
-  const periodScale = Number.isFinite(period) ? (period / EARTH_ROATION_PERIOUD) : 1;
+  const sizeVsEarth = Number.isFinite(size) ? size / EARTH_RADIUS_KM : null;
+  const periodScale = Number.isFinite(period) ? period / EARTH_ROATION_PERIOUD : 1;
   const dayLengthVsEarth = periodScale;
   const wikiname = meta?.wikiname ?? name;
   const wikiUrl = wikiname
