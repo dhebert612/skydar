@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 /* eslint-disable no-unused-vars */
 
-export default function PlanetCanvas({ lat, lon }) {
+export default function PlanetCanvas({ lat, lon, time }) {
   const canvasRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -20,6 +20,13 @@ export default function PlanetCanvas({ lat, lon }) {
     setBortleLevel(null);
   }, [lat, lon]);
 
+  useEffect(() => {
+    if (hasLoadedOnce) {
+      loadPlanets(showLightPollution);
+    }
+  }, [time, hasLoadedOnce, showLightPollution]);
+
+
   async function loadPlanets(withPollution = false) {
     setLoading(true);
     setError(null);
@@ -33,7 +40,9 @@ export default function PlanetCanvas({ lat, lon }) {
     }
 
     try {
-      const planetRes = await fetch(`/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}`);
+      const planetRes = await fetch(
+        `/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}&isoDate=${encodeURIComponent(time.toISOString())}`
+      );
       if (!planetRes.ok) throw new Error("Failed to load planets");
       const planetData = await planetRes.json();
       const planetsList = planetData.planets || [];
@@ -131,6 +140,10 @@ export default function PlanetCanvas({ lat, lon }) {
   return (
     <div id="planet-container">
       <h2 id="planet-title">Visible Planets Above You</h2>
+
+        <p style={{color: '#999', fontSize: '14px'}}>
+          Viewing time: {time.toLocaleString()}
+        </p>
 
       <div className="button-row">
         <button id="planet-button" onClick={() => loadPlanets(false)} disabled={loading}>

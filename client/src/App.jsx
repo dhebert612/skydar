@@ -103,7 +103,12 @@ export default function App() {
 
         <section className="canvas-panel">
           <TimeSelector onTimeChange={handleTimeChange} />
-          <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} />
+          <PlanetCanvas
+            lat={selectedLocation?.lat}
+            lon={selectedLocation?.lng}
+            time={selectedTime}
+          />
+
         </section>
 
         <section className="current-time">
