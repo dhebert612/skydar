@@ -104,6 +104,7 @@ export default function App() {
         </section>
 
         <section className="canvas-panel">
+          <h2 id="planet-title">Visible Planets Above You</h2>
           <TimeSelector onTimeChange={handleTimeChange} currentTime={selectedTime} />
           <PlanetCanvas
             lat={selectedLocation?.lat}

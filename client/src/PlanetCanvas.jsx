@@ -139,8 +139,6 @@ export default function PlanetCanvas({ lat, lon, time }) {
 
   return (
     <div id="planet-container">
-      <h2 id="planet-title">Visible Planets Above You</h2>
-
         <p style={{color: '#999', fontSize: '14px'}}>
           Viewing time: {time.toLocaleString()}
         </p>
