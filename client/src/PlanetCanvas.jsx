@@ -40,9 +40,9 @@ export default function PlanetCanvas({ lat, lon, time }) {
     }
 
     try {
-      const planetRes = await fetch(
-        `/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}&isoDate=${encodeURIComponent(time.toISOString())}`
-      );
+    const planetRes = await fetch(
+      `/api/v1/planets/visible?lat=${latNum}&lon=${lonNum}&isoDate=${encodeURIComponent(time.toISOString())}`
+    );
       if (!planetRes.ok) throw new Error("Failed to load planets");
       const planetData = await planetRes.json();
       const planetsList = planetData.planets || [];
