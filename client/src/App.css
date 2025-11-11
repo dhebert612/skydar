@@ -299,19 +299,21 @@ body::before {
   color: #ffffff;
 }
 
+/* Time Selector Styles */
 .time-selector {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 1.5rem !important;
+  margin-bottom: 1rem !important;
+  flex-wrap: wrap !important;
 }
 
 .datetime-input-wrapper {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-bottom: 0.5rem;
+  align-items: flex-start;
 }
 
 .datetime-label {
@@ -328,8 +330,7 @@ body::before {
   background: rgba(0, 180, 255, 0.1);
   color: #a0e4ff;
   font-size: 1rem;
-  width: 100%;
-  max-width: 280px;
+  width: 280px;
   font-family: 'Orbitron', sans-serif;
 }
 
@@ -341,6 +342,7 @@ body::before {
 .preset-dropdown-container {
   position: relative;
   display: inline-block;
+  align-self: flex-end;
 }
 
 .preset-toggle-btn {
