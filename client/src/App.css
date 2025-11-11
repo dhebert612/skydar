@@ -435,13 +435,21 @@ body::before {
 }
 
 .viewerGrid {
-  background-image: url("../public/images/milky_way.jpg");
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 640px;
   grid-template-areas: "info canvas";
-  gap: 1.75rem;
-  align-items: stretch;
-  align-content: start;
+  align-items: center;
+  justify-items: center;
+  gap: 2rem;
+  padding: 2rem;
+  border-radius: 12px;
+
+  background: 
+    url("../public/images/milky_way.jpg") center/cover no-repeat;
+  background-blend-mode: overlay;
+
+  box-shadow: 0 0 30px rgba(0, 180, 255, 0.08);
 }
 
 .viewerInfoPanel {
@@ -459,6 +467,25 @@ body::before {
   line-height: 1.25;
 }
 
+@keyframes titleGlow {
+  0%,100% { text-shadow: 0 0 15px rgba(0, 180, 255, 0.3); }
+  50% { text-shadow: 0 0 35px rgba(160, 228, 255, 0.6); }
+}
+
+.viewerTitle {
+  font-size: 2.6rem;
+  font-weight: 700;
+  text-align: center;
+  background: linear-gradient(90deg, #00b4ff, #a0e4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 20px rgba(0, 180, 255, 0.4);
+  margin: 0 auto 1.5rem auto;
+  width: 100%;
+  letter-spacing: 1px;
+  animation: titleGlow 5s ease-in-out infinite alternate;
+}
+
 .viewerInfoPanel ul {
   list-style: none;
   padding: 0;
@@ -468,6 +495,16 @@ body::before {
   line-height: 1.9;
   font-size: 1.02rem;
   max-width: 48ch;
+  padding: 1rem 1.5rem;
+}
+
+.viewerInfoPanel li strong {
+  color: #bff6ff;
+}
+
+.viewerInfoPanel li:hover {
+  transform: scale(1.02);
+  transition: transform 0.2s ease;
 }
 
 .viewerCanvasBox {
