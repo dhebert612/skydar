@@ -12,8 +12,26 @@ const fakeDb = {
     fakeDb.collection = {
       find: () => ({
         toArray: async () => [
-          { name: 'Mars', color: '#ff0000', size: 10, absMag: 1.5 },
-          { name: 'Jupiter', color: '#ffaa00', size: 30, absMag: -2.9 },
+          { 
+            name: 'Mars', 
+            color: '#ff0000', 
+            size: 10, 
+            absMag: 1.5,
+            rotation: {
+              period: 24.6229,
+              axialTilt: 25.19
+            }
+          },
+          { 
+            name: 'Jupiter', 
+            color: '#ffaa00', 
+            size: 30, 
+            absMag: -2.9,
+            rotation: {
+              period: 9.9259,
+              axialTilt: 3.13
+            }
+          },
         ],
       }),
     };
