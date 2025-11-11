@@ -435,6 +435,7 @@ body::before {
 }
 
 .viewerGrid {
+  background-image: url("../public/images/milky_way.jpg");
   display: grid;
   grid-template-columns: 1fr 640px;
   grid-template-areas: "info canvas";
