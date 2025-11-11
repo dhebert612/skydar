@@ -45,6 +45,7 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
     
     // Reload planets when time changes
     loadPlanets(showLightPollution);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [time]);
 
 async function loadPlanets(withPollution = false) {
