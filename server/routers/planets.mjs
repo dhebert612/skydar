@@ -2,7 +2,28 @@ import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 
 const router = express.Router();
+const EARTH_ROATION_PERIOUD = 23.934469591898022;
+const EARTH_RADIUS_KM = 6371.1;
 
+let META_BY_NAME = new Map();
+let META_ALL_CACHE = null;
+const META_NAME_CACHE = new Map();
+
+function setAllMetaCache(arr) { 
+  META_ALL_CACHE = arr; 
+}
+
+function getAllMetaCache() { 
+  return META_ALL_CACHE; 
+}
+
+function setNameMetaCache(key, data) { 
+  META_NAME_CACHE.set(key, data); 
+}
+
+function getNameMetaCache(key) { 
+  return META_NAME_CACHE.get(key) || null; 
+}
 
 function validateVisibleParams(req, res, next) {
   const { lat, lon, isoDate, altMin } = req.query;
@@ -19,11 +40,12 @@ function validateVisibleParams(req, res, next) {
   }
 
   let when = new Date();
-  if(isoDate !== undefined){
+  if (isoDate !== undefined) {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) {
-      return res.status(400).json({ error: 'isoDate must be a valid datetime' +
-        'string format yyyy-mm-ddTHH:mm:ss.SSSZ'});
+      return res.status(400).json({
+        error: 'isoDate must be a valid datetimestring format yyyy-mm-ddTHH:mm:ss.SSSZ'
+      });
     }
     when = date;
   }
@@ -42,24 +64,78 @@ function validateVisibleParams(req, res, next) {
   next();
 }
 
+function validateName(req, res, next) {
+  const { name } = req.params;
+  if (!name || typeof name !== 'string') {
+    return res.status(400).json({ error: 'Missing or invalid planet name' });
+  }
+  req.planetName = String(name).toLowerCase();
+  next();
+}
+
+function brightnessHintFromAbsMag(absMag) {
+  if (!Number.isFinite(absMag)) return null;
+  if (absMag <= -4) return 'Extremely bright';
+  if (absMag <= -2) return 'Very bright';
+  if (absMag <=  0) return 'Bright';
+  return 'Dim';
+}
+
+function makeDerivedFields(name, meta) {
+  const size = Number(meta?.size);
+  const absMag = Number(meta?.absMag);
+  const period = Number(meta?.period);
+
+  const sizeVsEarth = Number.isFinite(size) ? (size / EARTH_RADIUS_KM) : null;
+  const periodScale = Number.isFinite(period) ? (period / EARTH_ROATION_PERIOUD) : 1;
+  const dayLengthVsEarth = periodScale;
+  const wikiname = meta?.wikiname ?? name;
+  const wikiUrl = wikiname
+    ? `https://en.wikipedia.org/wiki/${String(wikiname).replaceAll(' ', '_')}`
+    : null;
+
+  return {
+    wikiUrl,
+    sizeVsEarth,
+    brightnessHint: brightnessHintFromAbsMag(absMag),
+    periodScale,
+    dayLengthVsEarth,
+  };
+}
+
 export default function planetsRouter(db) {
   // Load planet metadata from the database
-  let META_BY_NAME = new Map();
   (async () => {
     try {
       await db.connect('Skydar');
       await db.setCollection('planets');
 
-      const allPlanets = await db.collection.find().toArray();
+      // Some test fakes provide a `collection` object that isn't a
+      // full MongoDB Collection (or setCollection)
+      // This will make it so we don't call `.find()` when it's not available
+      if (db.collection && typeof db.collection.find === 'function') {
+        const allPlanets = await db.collection.find().toArray();
 
-      META_BY_NAME = new Map(
-        allPlanets.map(o => [o.name.toLowerCase(), {
-          wikiname: o.wikiname ?? o.name,
-          colour: o.color,
-          size: o.size,
-          absMag: o.absMag
-        }])
-      );
+        META_BY_NAME = new Map(
+          allPlanets.map(o => [o.name.toLowerCase(), {
+            wikiname: o.wikiname ?? o.name,
+            colour: o.color,
+            size: o.size,
+            absMag: o.absMag,
+            period: o.rotation.period,
+            tiltDeg: o.rotation.axialTilt
+          }])
+        );
+
+        setAllMetaCache(
+          Array.from(META_BY_NAME.entries()).map(([name, meta]) => {
+            return { name, ...meta, ...makeDerivedFields(name, meta) };
+          })
+        );
+      } else {
+        // Skip metadata load when `find` is unavailable (tests can provide
+        // a fake DB or rely on in-test stubbing instead). Silent no-op.
+      }
 
     } catch (err) {
       console.error('Error loading planet metadata from DB:', err);
@@ -93,20 +169,57 @@ export default function planetsRouter(db) {
    *       400:
    *         description: Invalid or missing parameters
    */
-
   router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
     const { lat, lon, isoDate, altMin } = req.visibleQuery;
     const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
 
     const planets = visiblePlanets.map(p => {
-      const meta = META_BY_NAME.get(p.name.toLowerCase());
+      const key = p.name.toLowerCase();
+      const meta = META_BY_NAME.get(key) || {};
+      const derived = makeDerivedFields(key, meta);
+
       return {
         ...p,
-        ...meta ?? {}
+        ...meta,
+        ...derived
       };
     });
 
-    res.json({ planets: planets });
+    res.json({ planets });
+  });
+
+
+  // All planet metadata
+  router.get('/v1/planets', (req, res) => {
+    const cachedAll = getAllMetaCache();
+    if (cachedAll) {
+      return res.json({ planets: cachedAll });
+    }
+    const fallback = Array.from(META_BY_NAME.entries()).map(([name, meta]) => {
+      return { name, ...meta, ...makeDerivedFields(name, meta) };
+    });
+    setAllMetaCache(fallback);
+    res.json({ planets: fallback });
+  });
+
+  router.get('/v1/planets/:name', validateName, (req, res) => {
+    const key = req.planetName;
+
+    const hit = getNameMetaCache(key);
+    if (hit) {
+      return res.json(hit);
+    }
+
+    const meta = META_BY_NAME.get(key);
+    if (!meta) {
+      return res.status(404).json({ error: `Unknown planet: ${key}` });
+    }
+
+    const derived = makeDerivedFields(key, meta);
+    const payload = { name: key, ...meta, ...derived };
+
+    setNameMetaCache(key, payload);
+    res.json(payload);
   });
 
   return router;
