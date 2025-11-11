@@ -56,5 +56,17 @@ describe('API :: Planets', () => {
       expect(res.body.planets).to.be.an('array');
     });
 
+    it('should return 400 for invalid altMin value', async () => {
+      const res = await request(app).get(`${BASE}?lat=45.5&lon=-73.6&altMin=200`);
+      expect(res.status).to.equal(400);
+      expect(res.body.error).to.match(/altMin/i);
+    });
+
+    it('should return 200 and planets array for valid altMin', async () => {
+      const res = await request(app).get(`${BASE}?lat=45.5&lon=-73.6&altMin=30`);
+      expect(res.status).to.equal(200);
+      expect(res.body).to.have.property('planets');
+      expect(res.body.planets).to.be.an('array');
+    });
   });
 });
