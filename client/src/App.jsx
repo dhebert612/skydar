@@ -114,9 +114,7 @@ export default function App() {
 
         </section>
 
-        <section className="current-time">
-          <h3>Current Time: {toISODate(selectedTime)}</h3>
-        </section>
+
       </main>
     </div>
   );
