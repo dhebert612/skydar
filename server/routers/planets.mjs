@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 
@@ -189,7 +190,45 @@ export default function planetsRouter(db) {
   });
 
 
-  // All planet metadata
+  /**
+ * @swagger
+ * /api/v1/planets:
+ *   get:
+ *     summary: Get metadata for all supported planets
+ *     tags: [Planets]
+ *     responses:
+ *       200:
+ *         description: List of planets with metadata and derived fields
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 planets:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     required: [name, wikiname, colour, size, absMag, period, tiltDeg, wikiUrl, sizeVsEarth, brightnessHint, periodScale, dayLengthVsEarth]
+ *                     properties:
+ *                       name:                { type: string, example: "jupiter" }
+ *                       wikiname:            { type: string, example: "Jupiter" }
+ *                       colour:
+ *                         type: array
+ *                         description: RGBA (0–1 floats)
+ *                         items: { type: number }
+ *                         minItems: 4
+ *                         maxItems: 4
+ *                         example: [0.87, 0.62, 0.4, 1]
+ *                       size:                { type: number, description: Radius (km), example: 69911 }
+ *                       absMag:              { type: number, example: -9.4 }
+ *                       period:              { type: number, description: Rotation period (hours), example: 9.927953 }
+ *                       tiltDeg:             { type: number, description: Axial tilt (degrees), example: 3.13 }
+ *                       wikiUrl:             { type: string, format: uri, example: "https://en.wikipedia.org/wiki/Jupiter" }
+ *                       sizeVsEarth:         { type: number, description: Radius relative to Earth (=1.0), example: 10.973144354977947 }
+ *                       brightnessHint:      { type: string, example: "Extremely bright" }
+ *                       periodScale:         { type: number, description: Rotation period vs Earth, example: 0.4147972848063731 }
+ *                       dayLengthVsEarth:    { type: number, description: Day length vs Earth, example: 0.4147972848063731 }
+ */
   router.get('/v1/planets', (req, res) => {
     const cachedAll = getAllMetaCache();
     if (cachedAll) {
@@ -202,6 +241,48 @@ export default function planetsRouter(db) {
     res.json({ planets: fallback });
   });
 
+  /**
+ * @swagger
+ * /api/v1/planets/{name}:
+ *   get:
+ *     summary: Get metadata for a single planet
+ *     tags: [Planets]
+ *     parameters:
+ *       - in: path
+ *         name: name
+ *         required: true
+ *         schema: { type: string }
+ *         example: "jupiter"
+ *     responses:
+ *       200:
+ *         description: Planet metadata (includes derived fields)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               required: [name, wikiname, colour, size, absMag, period, tiltDeg, wikiUrl, sizeVsEarth, brightnessHint, periodScale, dayLengthVsEarth]
+ *               properties:
+ *                 name:                { type: string, example: "jupiter" }
+ *                 wikiname:            { type: string, example: "Jupiter" }
+ *                 colour:
+ *                   type: array
+ *                   description: RGBA (0–1 floats)
+ *                   items: { type: number }
+ *                   minItems: 4
+ *                   maxItems: 4
+ *                   example: [0.87, 0.62, 0.4, 1]
+ *                 size:                { type: number, description: Radius (km), example: 69911 }
+ *                 absMag:              { type: number, example: -9.4 }
+ *                 period:              { type: number, description: Rotation period (hours), example: 9.927953 }
+ *                 tiltDeg:             { type: number, description: Axial tilt (degrees), example: 3.13 }
+ *                 wikiUrl:             { type: string, format: uri, example: "https://en.wikipedia.org/wiki/Jupiter" }
+ *                 sizeVsEarth:         { type: number, description: Radius relative to Earth (=1.0), example: 10.973144354977947 }
+ *                 brightnessHint:      { type: string, example: "Extremely bright" }
+ *                 periodScale:         { type: number, description: Rotation period vs Earth, example: 0.4147972848063731 }
+ *                 dayLengthVsEarth:    { type: number, description: Day length vs Earth, example: 0.4147972848063731 }
+ *       404:
+ *         description: Unknown planet
+ */
   router.get('/v1/planets/:name', validateName, (req, res) => {
     const key = req.planetName;
 
