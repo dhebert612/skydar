@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const TimeSelector = ({ onTimeChange, currentTime }) => {
+  const [showPresets, setShowPresets] = useState(false);
+
   const handleTimeChange = (value) => {
     onTimeChange(value);
+    setShowPresets(false);
   };
 
   const handleDateTimeInput = (e) => {
@@ -10,7 +13,6 @@ const TimeSelector = ({ onTimeChange, currentTime }) => {
     onTimeChange(selectedDate);
   };
 
-  // Convert current time to datetime-local format
   const toDateTimeLocal = (date) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -22,35 +24,55 @@ const TimeSelector = ({ onTimeChange, currentTime }) => {
 
   return (
     <div className="time-selector">
-      <div style={{ marginBottom: '1rem' }}>
-        <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.95rem' }}>
-          Pick Date & Time:
-        </label>
+      <div className="datetime-input-wrapper">
+        <label className="datetime-label">Pick Date & Time:</label>
         <input
           type="datetime-local"
           value={toDateTimeLocal(currentTime)}
           onChange={handleDateTimeInput}
-          style={{
-            padding: '8px 12px',
-            borderRadius: '6px',
-            border: '1px solid rgba(0, 180, 255, 0.4)',
-            background: 'rgba(0, 180, 255, 0.1)',
-            color: '#a0e4ff',
-            fontSize: '1rem',
-            width: '100%',
-            maxWidth: '280px',
-          }}
+          className="datetime-input"
         />
       </div>
-      
-      <button onClick={() => handleTimeChange("now")}>Now</button>
-      <button onClick={() => handleTimeChange(1)}>+1 Hour</button>
-      <button onClick={() => handleTimeChange(-2)}>-2 Hours</button>
-      <button onClick={() => handleTimeChange("midnight")}>Midnight</button>
-      <button onClick={() => handleTimeChange(24)}>+24 Hours</button>
-      <button onClick={() => handleTimeChange(24 * 7)}>+1 Week</button>
-      <button onClick={() => handleTimeChange(24 * 30)}>+1 Month</button>
-      <button onClick={() => handleTimeChange(24 * 90)}>+3 Months</button>
+
+      <div className="preset-dropdown-container">
+        <button 
+          onClick={() => setShowPresets(!showPresets)}
+          className="preset-toggle-btn"
+        >
+          Quick Jumps {showPresets ? '▲' : '▼'}
+        </button>
+
+        {showPresets && (
+          <div className="preset-dropdown-menu">
+            <button onClick={() => handleTimeChange("now")} className="preset-item">
+              Now
+            </button>
+            <button onClick={() => handleTimeChange("midnight")} className="preset-item">
+              Midnight
+            </button>
+            <hr className="preset-divider" />
+            <button onClick={() => handleTimeChange(1)} className="preset-item">
+              +1 Hour
+            </button>
+            <button onClick={() => handleTimeChange(-2)} className="preset-item">
+              -2 Hours
+            </button>
+            <button onClick={() => handleTimeChange(24)} className="preset-item">
+              +24 Hours
+            </button>
+            <hr className="preset-divider" />
+            <button onClick={() => handleTimeChange(24 * 7)} className="preset-item">
+              +1 Week
+            </button>
+            <button onClick={() => handleTimeChange(24 * 30)} className="preset-item">
+              +1 Month
+            </button>
+            <button onClick={() => handleTimeChange(24 * 90)} className="preset-item">
+              +3 Months
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
