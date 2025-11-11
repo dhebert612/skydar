@@ -3,6 +3,7 @@ import { planetsAbove } from '../utils/ephemeris.mjs';
 
 const router = express.Router();
 const EARTH_ROATION_PERIOUD = 23.934469591898022;
+const EARTH_RADIUS_KM = 6371.1;
 
 let META_BY_NAME = new Map();
 let META_ALL_CACHE = null;
@@ -39,11 +40,12 @@ function validateVisibleParams(req, res, next) {
   }
 
   let when = new Date();
-  if(isoDate !== undefined){
+  if (isoDate !== undefined) {
     const date = new Date(isoDate);
     if (Number.isNaN(date.getTime())) {
-      return res.status(400).json({ error: 'isoDate must be a valid datetime' +
-        'string format yyyy-mm-ddTHH:mm:ss.SSSZ'});
+      return res.status(400).json({
+        error: 'isoDate must be a valid datetimestring format yyyy-mm-ddTHH:mm:ss.SSSZ'
+      });
     }
     when = date;
   }
@@ -62,13 +64,43 @@ function validateVisibleParams(req, res, next) {
   next();
 }
 
-function validateName(req, res, next){
+function validateName(req, res, next) {
   const { name } = req.params;
   if (!name || typeof name !== 'string') {
     return res.status(400).json({ error: 'Missing or invalid planet name' });
   }
   req.planetName = String(name).toLowerCase();
   next();
+}
+
+function brightnessHintFromAbsMag(absMag) {
+  if (!Number.isFinite(absMag)) return null;
+  if (absMag <= -4) return 'Extremely bright';
+  if (absMag <= -2) return 'Very bright';
+  if (absMag <=  0) return 'Bright';
+  return 'Dim';
+}
+
+function makeDerivedFields(name, meta) {
+  const size = Number(meta?.size);
+  const absMag = Number(meta?.absMag);
+  const period = Number(meta?.period);
+
+  const sizeVsEarth = Number.isFinite(size) ? (size / EARTH_RADIUS_KM) : null;
+  const periodScale = Number.isFinite(period) ? (period / EARTH_ROATION_PERIOUD) : 1;
+  const dayLengthVsEarth = periodScale;
+  const wikiname = meta?.wikiname ?? name;
+  const wikiUrl = wikiname
+    ? `https://en.wikipedia.org/wiki/${String(wikiname).replaceAll(' ', '_')}`
+    : null;
+
+  return {
+    wikiUrl,
+    sizeVsEarth,
+    brightnessHint: brightnessHintFromAbsMag(absMag),
+    periodScale,
+    dayLengthVsEarth,
+  };
 }
 
 export default function planetsRouter(db) {
@@ -96,7 +128,9 @@ export default function planetsRouter(db) {
         );
 
         setAllMetaCache(
-          Array.from(META_BY_NAME.entries()).map(([name, meta]) => ({ name, ...meta }))
+          Array.from(META_BY_NAME.entries()).map(([name, meta]) => {
+            return { name, ...meta, ...makeDerivedFields(name, meta) };
+          })
         );
       } else {
         // Skip metadata load when `find` is unavailable (tests can provide
@@ -140,16 +174,18 @@ export default function planetsRouter(db) {
     const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
 
     const planets = visiblePlanets.map(p => {
-      const meta = META_BY_NAME.get(p.name.toLowerCase());
-      const periodScale = meta?.period ? meta.period / EARTH_ROATION_PERIOUD : 1;
+      const key = p.name.toLowerCase();
+      const meta = META_BY_NAME.get(key) || {};
+      const derived = makeDerivedFields(key, meta);
+
       return {
         ...p,
         ...meta,
-        periodScale
+        ...derived
       };
     });
 
-    res.json({ planets: planets });
+    res.json({ planets });
   });
 
 
@@ -159,7 +195,9 @@ export default function planetsRouter(db) {
     if (cachedAll) {
       return res.json({ planets: cachedAll });
     }
-    const fallback = Array.from(META_BY_NAME.entries()).map(([name, meta]) => ({ name, ...meta }));
+    const fallback = Array.from(META_BY_NAME.entries()).map(([name, meta]) => {
+      return { name, ...meta, ...makeDerivedFields(name, meta) };
+    });
     setAllMetaCache(fallback);
     res.json({ planets: fallback });
   });
@@ -177,8 +215,8 @@ export default function planetsRouter(db) {
       return res.status(404).json({ error: `Unknown planet: ${key}` });
     }
 
-    const periodScale = meta?.period ? meta.period / EARTH_ROATION_PERIOUD : 1;
-    const payload = { name: key, ...meta, periodScale };
+    const derived = makeDerivedFields(key, meta);
+    const payload = { name: key, ...meta, ...derived };
 
     setNameMetaCache(key, payload);
     res.json(payload);

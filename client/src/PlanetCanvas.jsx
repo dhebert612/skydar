@@ -80,27 +80,39 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet }) {
   }
 
   function handleClick(e) {
-    const { index, dist } = pickPlanetAt(canvasRef.current, planets, e.clientX, e.clientY);
-    if (dist === Infinity || index == null) return;
+  const canvas = canvasRef.current;
+  const { index, dist } = pickPlanetAt(canvas, planets, e.clientX, e.clientY);
+  if (dist === Infinity || index == null) return;
 
-    const p = planets[index];
-    if (typeof setSelectedPlanet === "function") {
-      setSelectedPlanet({ name: String(p.name).toLowerCase() });
+  const p = planets[index];
+  const clickedKey = String(p.name).toLowerCase();
 
-      fetchPlanetMeta(p.name)
-        .then(data => {
-          setSelectedPlanet({
-            name: data.name,
-            radiusScale: data.size ?? 1,
-            periodScale: data.periodScale ?? 24,
-            tiltDeg: data.tiltDeg ?? 0
-          });
-        })
-        .catch(() => {  });
-    }
+  if (typeof setSelectedPlanet === "function") {
+    setSelectedPlanet(prev => ({
+      ...prev,
+      ...p,
+      name: clickedKey,
+      radiusScale: p.radiusScale ?? p.size ?? 1,
+    }));
 
-    drawPlanets(canvasRef.current, planets, limitingMag, null);
+    fetchPlanetMeta(p.name)
+      .then(data => {
+        if (!data) return;
+        setSelectedPlanet(prev => {
+          if (prev?.name && prev.name !== clickedKey) return prev;
+
+          return {
+            ...prev,
+            ...data,
+            name: data.name ?? clickedKey,
+            radiusScale: data.radiusScale ?? data.size ?? prev?.radiusScale ?? 1,
+          };
+        });
+      })
+      .catch(() => {  });
   }
+  drawPlanets(canvas, planets, limitingMag, null);
+}
 
   return (
     <div id="planet-container">

@@ -6,8 +6,21 @@ import Viewer from "./Viewer.jsx";
 
 const earth = {
   name: "earth",
-  periodScale: 23.9344696,
-  tiltDeg: 23.439,
+  prettyName: "Earth",
+  wikiname: "Earth",
+  size: 6371.1,
+  radiusScale: 6371.1,
+  sizeVsEarth: 1.0,
+  texture: "images/earth.jpg",
+
+  mag: 100,
+  brightnessHint: "We are on earth",
+
+  rotation: {
+    axialTilt: 23.4392811,
+  },
+  periodScale: 1.0,
+  tiltDeg: 23.4392811,
 };
 
 export default function App() {
