@@ -7,8 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "bundlesize": "bundlesize"
   },
+  "bundlesize": [
+    { "path": "dist/assets/*.js",  "maxSize": "1331 kB" },
+    { "path": "dist/assets/*.css", "maxSize": "36 kB" }
+  ],
   "dependencies": {
     "@react-three/drei": "^10.7.6",
     "@react-three/fiber": "^9.4.0",
