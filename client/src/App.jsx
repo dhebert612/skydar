@@ -7,6 +7,7 @@ import { adjustTimeByHours, toISODate } from './utils/TimeUtils.mjs';
 
 export default function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(new Date());
 
   useEffect(() => {
     if (!selectedLocation) setSelectedLocation({ lat: 45.5017, lng: -73.5673 });
@@ -35,6 +36,23 @@ export default function App() {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+  const handleTimeChange = (change) => {
+    let updated;
+
+    if (change === "now") {
+      updated = new Date();
+    } else if (change === "midnight") {
+      const d = new Date(selectedTime);
+      d.setHours(0, 0, 0, 0);
+      updated = d;
+    } else {
+      updated = adjustTimeByHours(selectedTime, change);
+    }
+
+    setSelectedTime(updated);
+  };
+
 
   return (
     <div className="app">
@@ -84,7 +102,12 @@ export default function App() {
         </section>
 
         <section className="canvas-panel">
+          <TimeSelector onTimeChange={handleTimeChange} />
           <PlanetCanvas lat={selectedLocation?.lat} lon={selectedLocation?.lng} />
+        </section>
+
+        <section className="current-time">
+          <h3>Current Time: {toISODate(selectedTime)}</h3>
         </section>
       </main>
     </div>

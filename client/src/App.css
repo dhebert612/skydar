@@ -25,6 +25,7 @@ button {
   font-weight: 500;
   text-transform: uppercase;
   transition: all 0.2s ease;
+  padding: 8px 12px;
 }
 
 button:hover {
@@ -137,7 +138,8 @@ body::before {
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
   align-items: start;
-  justify-content: center
+  justify-content: center;
+  min-height: 80vh;
 }
 
 .map-panel,
@@ -145,8 +147,8 @@ body::before {
   background: #101826;
   border: 1px solid #2b3340;
   border-radius: 12px;
-  padding: 1rem 1rem 0.5rem;
-  min-height: 600px;
+  padding: 1rem;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -165,7 +167,7 @@ body::before {
 }
 
 .map-wrapper {
-  height: 600px;
+  height: 100%;
   width: 100%;
   position: relative;
 }
