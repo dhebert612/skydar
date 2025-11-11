@@ -387,8 +387,8 @@ body::before {
   border-radius: 12px;
   padding: 1.2rem 2rem;
   margin-top: 2rem;
-  width: 100%;
-  max-width: 900px;
+  width: 90%;
+  max-width: 1400px;
   text-align: center;
   box-shadow: 0 0 20px rgba(0, 180, 255, 0.1);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -432,6 +432,11 @@ body::before {
   padding: 1rem 1rem 1.25rem;
   box-shadow: 0 0 20px rgba(0, 180, 255, 0.08);
   animation: introGlow 4s ease-in-out infinite alternate;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.viewerPanel.viewerPanel--wide:hover {
+  transform: translateY(-3px);
 }
 
 .viewerGrid {

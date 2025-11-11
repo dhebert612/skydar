@@ -164,6 +164,14 @@ export default function App() {
             rel="noopener noreferrer"
           >
             React&nbsp;Three&nbsp;Fiber
+          </a>
+          &nbsp;and&nbsp;
+          <a
+            href="https://www.solarsystemscope.com/textures/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Solar&nbsp;System&nbsp;Scope&nbsp;Textures
           </a>.
         </p>
 
