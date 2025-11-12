@@ -226,7 +226,7 @@ body::before {
 }
 
 .map-wrapper {
-  height: 580px;
+  height: 600px;
   width: 100%;
   position: relative;
   overflow: hidden;
@@ -441,6 +441,7 @@ body::before {
   border: 1px solid #2b3340;
   border-radius: 12px;
   padding: 1rem 1rem 1.25rem;
+  margin-top: 35px;
   box-shadow: 0 0 20px rgba(0, 180, 255, 0.08);
   animation: introGlow 4s ease-in-out infinite alternate;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
