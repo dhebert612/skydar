@@ -52,6 +52,7 @@ Seed the database to populate planet metadata and light pollution data:
 ```bash
 cd server
 node utils/seed.mjs
+```
 
 # Deployment
 
