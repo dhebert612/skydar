@@ -69,8 +69,6 @@ Both deployments run the `staging` branch code and use `NODE_ENV=production`.
 
 ### 1. Redeploy to AWS Lightsail
 
-#### A. Pull updates on the Lightsail VPS
-
 SSH into the instance:
 ```bash
 ssh -i <SSH key pair> bitnami@<your-lightsail-ip>
