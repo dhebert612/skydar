@@ -59,6 +59,7 @@ build-client:
     refs:
       - main
       - staging
+      - tags
   artifacts:
     expire_in: 1 day
     when: on_success
