@@ -52,7 +52,104 @@ Seed the database to populate planet metadata and light pollution data:
 ```bash
 cd server
 node utils/seed.mjs
+
+# Deployment
+
+This project is deployed to two environments:
+
+* **AWS Lightsail** http://16.52.156.183:3001/
+* **Render** https://five20-project-ionita-hebert-nadarajah.onrender.com/
+
+Both deployments run the `staging` branch code and use `NODE_ENV=production`.
+
+---
+
+## How to Re-Deploy
+
+### 1. Redeploy to AWS Lightsail
+
+#### A. Pull updates on the Lightsail VPS
+
+SSH into the instance:
+```bash
+ssh -i <SSH key pair> bitnami@<your-lightsail-ip>
 ```
+
+Then:
+```bash
+cd ~/520-project-ionita-hebert-nadarajah
+git checkout staging
+git pull
+```
+
+#### B. Rebuild the client
+```bash
+cd client
+npm install
+npm run build
+```
+
+#### C. Setup for server
+```bash
+cd server
+vi/nano .env (enter ATLAS_URI_PROD=<Your mongodb string connection>)
+```
+
+#### D. Setup the server
+```bash
+sudo vi/nano /etc/systemd/system/skydar.service
+
+Paste this inside:
+[Unit]
+Description=Skydar
+After=network.target
+
+[Service]
+User=bitnami
+WorkingDirectory=/home/bitnami/520-project-ionita-hebert-nadarajah/server
+Environment=PORT=3001
+Environment=NODE_ENV=production
+ExecStart=/opt/bitnami/node/bin/node bin/www
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl enable skydar.service
+sudo systemctl start skydar.service
+
+Check status:
+sudo systemctl status skydar.service
+```
+
+The site will update at:  
+http://<your-lightsail-ip>:3001
+
+---
+
+### 2. Redeploy to Render
+
+Render detects Git changes automatically.
+
+#### Sign up using Gitlab email + Config
+
+Render is set to deploy on push to `staging`:
+
+1. Sign in Render
+2. In dashboard select New Web Services
+3. Select gitlab repo https://gitlab.com/dawson-cst-cohort-2026/520/section1/teams/Team-F13/520-project-ionita-hebert-nadarajah
+4. Language: Node
+5. Branch: staging
+6. Build Command: cd client && npm install && npm run build && cd ../server && npm install
+7. Start Command: PORT=3001 NODE_ENV=production node server/bin/www
+8. Auto-Deploy: On Commit (This will ensure that when theres a new commit render will automatically re-deploy the updated version)
+9. Secret files: 
+    *File Name: .env
+    *Content: ATLAS_URI_PROD=<Your mongodb string connection>
+10. Deploy
+
+The site will update at a link given by render
 
 ### Running the Application
 
@@ -60,31 +157,31 @@ node utils/seed.mjs
 
 ```bash
 cd client
+npm install
 npm run dev
 ```
+Navigate to `http://localhost:5173` in your browser.
 
 #### Just the server
 
 ```bash
 cd server
-npm start
+npm install
+node bin/www
 ```
 
 #### Client and Server
 
-Opening two terminals and on each of them, do:
-
 ```bash
 cd client
-npm run dev
+npm install
+npm run build
+cd ../server
+npm install
+node bin/www
 ```
 
-```bash
-cd server
-npm start
-```
-
-Navigate to `http://localhost:5173` in your browser.
+Navigate to `http://localhost:3000` in your browser.
 
 ## Running Tests
 
@@ -92,6 +189,7 @@ Server tests:
 
 ```bash
 cd server
+npm install
 npm test
 ```
 
