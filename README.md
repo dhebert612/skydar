@@ -67,7 +67,24 @@ Both deployments run the `staging` branch code and use `NODE_ENV=production`.
 
 ## How to Re-Deploy
 
-### 1. Redeploy to AWS Lightsail
+### 1. Create AWS Lightsail instance
+Open AWS Lightsail > Create Instance
+
+Linux > Node.js blueprint
+
+# SSH key pair
+
+**Do not use Default SSH Key**
+
+Before creating an instance, choose ssh key > create custom key: Enter a key name of your choice
+
+Download the pem file
+
+# Instance
+
+Choose an instance name.
+
+### 2. Redeploy to AWS Lightsail
 
 SSH into the instance:
 ```bash
@@ -91,7 +108,7 @@ npm run build
 #### C. Setup for server
 ```bash
 cd server
-vi/nano .env (enter ATLAS_URI_PROD=<Your mongodb string connection>)
+vi/nano .env (enter ATLAS_URI_PROD=`<Your mongodb string connection>`)
 ```
 
 #### D. Setup the server
@@ -123,7 +140,7 @@ sudo systemctl status skydar.service
 ```
 
 The site will update at:  
-http://<your-lightsail-ip>:3001
+http://`<your-lightsail-ip>`:3001
 
 ---
 
@@ -145,7 +162,7 @@ Render is set to deploy on push to `staging`:
 8. Auto-Deploy: On Commit (This will ensure that when theres a new commit render will automatically re-deploy the updated version)
 9. Secret files: 
     *File Name: .env
-    *Content: ATLAS_URI_PROD=<Your mongodb string connection>
+    *Content: ATLAS_URI_PROD=`<Your mongodb string connection>`
 10. Deploy
 
 The site will update at a link given by render
