@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Environment, Html } from '@react-three/drei'
-import { Suspense } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import PlanetSphere from './Sphere'
 
 //https://r3f.docs.pmnd.rs/api/canvas
@@ -43,26 +43,50 @@ export default function Viewer({ planet }) {
 
   const fov = 45;
 
+  const containerRef = useRef(null)
+  const [inView, setInView] = useState(false)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setInView(true)
+            observer.disconnect()
+          }
+        })
+      }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section className="viewerPanel viewerPanel--wide">
+    <section className="viewerPanel viewerPanel--wide" ref={containerRef}>
       <div className="viewerGrid">
         {/* left planet */}
         <div className="viewerCanvasBox">
-          <Canvas camera={{ position: [0, 0, 4], fov }}>
-            <ambientLight intensity={0.25} />
-            <directionalLight position={[5, 5, 5]} intensity={1.1} />
+          {inView && (
+            <Canvas camera={{ position: [0, 0, 4], fov }}>
+              <ambientLight intensity={0.25} />
+              <directionalLight position={[5, 5, 5]} intensity={1.1} />
 
-            <Suspense fallback={<Html center>Loading…</Html>}>
-              <Environment preset="sunset" />
-              <PlanetSphere
-                textureURL={textureURL}
-                rotationHours={rotationHours}
-                tiltDeg={tiltDeg}
-              />
-            </Suspense>
+              <Suspense fallback={<Html center>Loading…</Html>}>
+                <Environment preset="sunset" />
+                <PlanetSphere
+                  textureURL={textureURL}
+                  rotationHours={rotationHours}
+                  tiltDeg={tiltDeg}
+                />
+              </Suspense>
 
-            <OrbitControls enableDamping dampingFactor={0.05} enableZoom={false} />
-          </Canvas>
+              <OrbitControls enableDamping dampingFactor={0.05} enableZoom={false} />
+            </Canvas>
+          )}
         </div>
 
         {/* right Description */}
