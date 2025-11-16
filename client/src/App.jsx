@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "./App.css";
 import PlanetCanvas from "./PlanetCanvas.jsx";
 import MapLeaflet from "./MapLeaflet.jsx";
 import TimeSelector from "./TimeSelector";
