@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { fetchVisiblePlanets, fetchLightPollution, fetchPlanetMeta } from "./planetsApi";
 import { getBortleColor } from "./utils/colours";
 import { pickPlanetAt } from "./utils/picking";
