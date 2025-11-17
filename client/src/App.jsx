@@ -145,7 +145,10 @@ export default function App() {
           setSelectedPlanet={setSelectedPlanet}  />
 
         </section>
-        <Viewer planet={selectedPlanet}/>
+        <Suspense fallback={<div>Loading 3D viewer...</div>}>
+          <Viewer planet={selectedPlanet} />
+        </Suspense>
+
       </main>
       <footer className="app-footer">
         <p className="footer-text">
