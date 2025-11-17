@@ -1,12 +1,12 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Environment, Html } from '@react-three/drei'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import PlanetSphere from './Sphere'
 
 //https://r3f.docs.pmnd.rs/api/canvas
 //I used this as reference for customizing the canvas
 
-export default function Viewer({ planet }) {
+export default function Viewer({ planet, viewRef }) {
   const textureURL = `${import.meta.env.BASE_URL}images/${(planet?.name || 'earth').toLowerCase()}.jpg`;
   const rotationHours = planet?.period ?? 24;
   const tiltDeg = planet?.tiltDeg ?? 0;
@@ -43,30 +43,28 @@ export default function Viewer({ planet }) {
 
   const fov = 45;
 
-  const containerRef = useRef(null)
-  const [inView, setInView] = useState(false)
+  // Keep lazy loading logic using intersection observer
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
+    const el = viewRef?.current;
+    if (!el) return;
 
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setInView(true)
-            observer.disconnect()
-          }
-        })
-      }
-    )
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          observer.disconnect();
+        }
+      });
+    });
 
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [viewRef]);
 
   return (
-    <section className="viewerPanel viewerPanel--wide" ref={containerRef}>
+    <section className="viewerPanel viewerPanel--wide" ref={viewRef}>
       <div className="viewerGrid">
         {/* left planet */}
         <div className="viewerCanvasBox">

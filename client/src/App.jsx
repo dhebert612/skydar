@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import PlanetCanvas from "./PlanetCanvas.jsx";
 import MapLeaflet from "./MapLeaflet.jsx";
 import TimeSelector from "./TimeSelector";
@@ -26,6 +26,7 @@ const earth = {
 
 export default function App() {
   const [selectedPlanet, setSelectedPlanet] = useState(earth)
+  const viewRef = useRef(null);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [selectedTime, setSelectedTime] = useState(new Date());
 
@@ -56,6 +57,21 @@ export default function App() {
       window.removeEventListener("scroll", handleScroll);
     };
   }, []);
+
+  function handlePlanetSelect(p) {
+    setSelectedPlanet(p);
+
+    setTimeout(() => {
+      if (viewRef.current) {
+        viewRef.current.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+    }, 50);
+  }
+
+
 
   const handleTimeChange = (change) => {
     let updated;
@@ -140,10 +156,11 @@ export default function App() {
             lat={selectedLocation?.lat}
             lon={selectedLocation?.lng}
             time={selectedTime}
-          setSelectedPlanet={setSelectedPlanet}  />
+            setSelectedPlanet={handlePlanetSelect} />
+
 
         </section>
-        <Viewer planet={selectedPlanet}/>
+        <Viewer planet={selectedPlanet} viewRef={viewRef} />
       </main>
       <footer className="app-footer">
         <p className="footer-text">
