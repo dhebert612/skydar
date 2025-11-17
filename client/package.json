@@ -11,8 +11,8 @@
     "bundlesize": "bundlesize"
   },
   "bundlesize": [
-    { "path": "dist/assets/*.js",  "maxSize": "1331 kB" },
-    { "path": "dist/assets/*.css", "maxSize": "36 kB" }
+    { "path": "dist/assets/*.js",  "maxSize": "385 kB" },
+    { "path": "dist/assets/*.css", "maxSize": "20 kB" }
   ],
   "dependencies": {
     "@react-three/drei": "^10.7.6",
