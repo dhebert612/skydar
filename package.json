@@ -22,5 +22,9 @@
     "chai": "^6.2.0",
     "mocha": "^11.7.4",
     "supertest": "^7.1.4"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "leaflet-control-geocoder": "^3.3.1"
   }
 }
