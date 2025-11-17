@@ -48,11 +48,11 @@ export default function MapLeaflet({ value, onChange, className }) {
         minZoom={2}  
         maxZoom={18}  
       >
-        <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          noWrap={false}
-        />
+      <TileLayer
+        attribution="&copy; OpenStreetMap contributors &copy; Carto"
+        url="https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
+        subdomains={['a', 'b', 'c', 'd']}
+      />
         <ClickHandler onChange={onChange} bounds={bounds} />
         {value && (
           <Marker
