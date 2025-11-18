@@ -63,7 +63,8 @@ export default [
       'space-infix-ops': 'error',
       'space-unary-ops': 'error',
       'semi': 'error',
-      'semi-spacing': 'error'
+      'semi-spacing': 'error',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }]
     }
   },
 ];
