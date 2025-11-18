@@ -69,7 +69,15 @@ export default function Viewer({ planet, viewRef }) {
         {/* left planet */}
         <div className="viewerCanvasBox">
           {inView && (
-            <Canvas camera={{ position: [0, 0, 4], fov }}>
+            <Canvas
+              dpr={[1, 1.5]}        
+              style={{ 
+                width: "100%", 
+                height: "100%",  
+                display: "block" 
+              }}
+              camera={{ position: [0, 0, 4], fov }}
+            >
               <ambientLight intensity={0.25} />
               <directionalLight position={[5, 5, 5]} intensity={1.1} />
 
