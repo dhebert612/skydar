@@ -31,12 +31,27 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
     setBortleLevel(null);
   }, [lat, lon, hasLoadedOnce]);
 
+  // Polyfilled requestIdleCallback for Safari support
+  const ric = window.requestIdleCallback || function (cb) {
+    return setTimeout(() => cb({ timeRemaining: () => 50 }), 0);
+  };
+
   useEffect(() => {
     if (lat == null || lon == null) return;
-    if (!hasLoadedOnce) {
-      loadPlanets(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (hasLoadedOnce) return;
+
+    const idleId = ric(() => {
+      loadPlanets(false); // run only when the browser is idle
+    });
+
+    return () => {
+      if (window.cancelIdleCallback) {
+        cancelIdleCallback(idleId);
+      } else {
+        clearTimeout(idleId);
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lon, hasLoadedOnce]);
 
   useEffect(() => {
@@ -152,18 +167,20 @@ async function loadPlanets(withPollution = false) {
         )}
       </div>
 
-      <div className={`pollution-info ${limitingMag !== null ? "show" : ""}`}>
-        {limitingMag !== null ? (
+      <div className={`pollution-info show`}>
+        {showLightPollution && limitingMag === null ? (
           <>
-            <p><strong>Limiting Magnitude:</strong> {limitingMag}</p>
-            <p style={{ color: getBortleColor(bortleLevel) }}>
-              <strong>Sky Quality:</strong> {bortleDescription ?? "No data for this area."}
+            <p style={{ color: "#ff8888" }}>
+              <strong>No light pollution data available for this area.</strong>
             </p>
+            <p>Try selecting another point on the map.</p>
           </>
         ) : (
           <>
-            <p><strong>Limiting Magnitude:</strong> --</p>
-            <p><strong>Sky Quality:</strong> --</p>
+            <p><strong>Limiting Magnitude:</strong> {limitingMag ?? "--"}</p>
+            <p style={{ color: getBortleColor(bortleLevel) }}>
+              <strong>Sky Quality:</strong> {bortleDescription ?? "--"}
+            </p>
           </>
         )}
       </div>
@@ -179,6 +196,16 @@ async function loadPlanets(withPollution = false) {
         data-bortle={bortleLevel || ""}
         onClick={handleClick}
       />
+
+      <p style={{
+        marginTop: "0.75rem",
+        fontSize: "0.9rem",
+        opacity: 0.8,
+        color: "#a8c9ff",
+        textAlign: "center"
+      }}>
+        Click a planet to view its 3D model.
+      </p>
     </div>
   );
 }

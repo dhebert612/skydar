@@ -1,4 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap');
+@font-face {
+  font-family: 'Orbitron';
+  src: url('/fonts/Orbitron-Regular.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  src: url('/fonts/Orbitron-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 * {
   font-family: 'Orbitron', sans-serif;
@@ -6,7 +20,10 @@
   letter-spacing: 0.5px;
 }
 
-h1, h2, h3, .panel-title {
+h1,
+h2,
+h3,
+.panel-title {
   background: linear-gradient(90deg, #00b4ff, #a0e4ff);
   -webkit-background-clip: text;
   background-clip: text;
@@ -15,7 +32,10 @@ h1, h2, h3, .panel-title {
   font-weight: 600;
 }
 
-p, span, button, label {
+p,
+span,
+button,
+label {
   color: #a8c9ff;
 }
 
@@ -41,7 +61,7 @@ body {
   align-items: flex-start;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 50% 20%, rgba(11,18,32,0.9) 0%, rgba(6,9,19,0.95) 70%, #01030a 100%),
+    radial-gradient(circle at 50% 20%, rgba(11, 18, 32, 0.9) 0%, rgba(6, 9, 19, 0.95) 70%, #01030a 100%),
     url("/stardust.png") repeat;
   background-size: cover, 800px 800px;
   background-attachment: fixed;
@@ -68,10 +88,10 @@ body::before {
 }
 
 @keyframes twinkle {
-  0%   { opacity: 0.28; transform: scale(1) translate(0, 0); }
-  25%  { opacity: 0.35; transform: scale(1.02) translate(2px, -1px); }
-  50%  { opacity: 0.4;  transform: scale(1) translate(-1px, 1px); }
-  75%  { opacity: 0.36; transform: scale(1.01) translate(1px, 1px); }
+  0% { opacity: 0.28; transform: scale(1) translate(0, 0); }
+  25% { opacity: 0.35; transform: scale(1.02) translate(2px, -1px); }
+  50% { opacity: 0.4; transform: scale(1) translate(-1px, 1px); }
+  75% { opacity: 0.36; transform: scale(1.01) translate(1px, 1px); }
   100% { opacity: 0.28; transform: scale(1) translate(0, 0); }
 }
 
@@ -95,7 +115,6 @@ body::before {
   padding-bottom: 0.75rem;
 }
 
-/* === Intro Panel (Story Section) === */
 .intro-panel {
   background: #101826;
   border: 1px solid #2b3340;
@@ -110,14 +129,9 @@ body::before {
 }
 
 @keyframes introGlow {
-  0% {
-    box-shadow: 0 0 18px rgba(0, 180, 255, 0.08);
-  }
-  100% {
-    box-shadow: 0 0 26px rgba(0, 220, 255, 0.18);
-  }
+  0%   { box-shadow: 0 0 18px rgba(0, 180, 255, 0.08); }
+  100% { box-shadow: 0 0 26px rgba(0, 220, 255, 0.18); }
 }
-
 
 .intro-title {
   font-size: 1.3rem;
@@ -142,7 +156,6 @@ body::before {
   text-shadow: 0 0 6px rgba(0, 220, 255, 0.5);
 }
 
-
 .app-title {
   font-family: 'Orbitron', sans-serif;
   font-weight: 700;
@@ -158,9 +171,16 @@ body::before {
   transform: translateY(-10px);
 }
 
+@keyframes fadeSlideIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .story-panel {
   width: 100%;
-  background: linear-gradient(180deg, rgba(16,24,38,0.9), rgba(10,16,28,0.9));
+  background: linear-gradient(180deg, rgba(16, 24, 38, 0.9), rgba(10, 16, 28, 0.9));
   border: 1px solid #22303f;
   border-radius: 10px;
   padding: 0.75rem 1rem;
@@ -172,13 +192,6 @@ body::before {
   margin: 0.25rem 0 0.5rem 0;
   color: #cde7ff;
   opacity: 0.95;
-}
-
-@keyframes fadeSlideIn {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .app main,
@@ -213,7 +226,6 @@ body::before {
   transform: translateY(-3px);
 }
 
-/* Titles / helpers */
 .panel-title {
   margin: 0 0 0.25rem 0;
   font-size: 1.1rem;
@@ -259,13 +271,10 @@ body::before {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  justify-content: space-between;
   width: 100%;
   margin-top: 0.75rem;
   flex-wrap: nowrap;
-  width: 100%;
   overflow: hidden;
-  gap: 0.5rem;
 }
 
 .coords-left {
@@ -279,13 +288,11 @@ body::before {
   gap: 0.5rem;
 }
 
-
 .coords-label {
   opacity: 0.8;
   white-space: nowrap;
   flex-shrink: 0;
 }
-
 
 .coords-value {
   flex: 1;
@@ -301,7 +308,6 @@ body::before {
   flex-shrink: 0;
   white-space: nowrap;
 }
-
 
 #planet-container {
   display: flex;
@@ -324,18 +330,22 @@ body::before {
 #planet-canvas[data-bortle="B9"] {
   box-shadow: 0 0 60px rgba(255, 80, 80, 0.25);
 }
+
 #planet-canvas[data-bortle="B7"],
 #planet-canvas[data-bortle="B8"] {
   box-shadow: 0 0 60px rgba(255, 150, 80, 0.2);
 }
+
 #planet-canvas[data-bortle="B5"],
 #planet-canvas[data-bortle="B6"] {
   box-shadow: 0 0 40px rgba(255, 230, 80, 0.15);
 }
+
 #planet-canvas[data-bortle="B3"],
 #planet-canvas[data-bortle="B4"] {
   box-shadow: 0 0 25px rgba(150, 255, 150, 0.1);
 }
+
 #planet-canvas[data-bortle="B1"],
 #planet-canvas[data-bortle="B2"] {
   box-shadow: 0 0 20px rgba(120, 255, 220, 0.1);
@@ -348,7 +358,8 @@ body::before {
 @media (max-width: 900px) {
   .app main,
   .app-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem;
   }
 }
 
@@ -454,18 +465,15 @@ body::before {
 .viewerGrid {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 640px;
+  grid-template-columns: 1fr 1fr;
   grid-template-areas: "info canvas";
   align-items: center;
   justify-items: center;
   gap: 2rem;
   padding: 2rem;
   border-radius: 12px;
-
-  background: 
-    url("./images/milky_way.jpg") center/cover no-repeat;
+  background: url("./images/milky_way.jpg") center/cover no-repeat;
   background-blend-mode: overlay;
-
   box-shadow: 0 0 30px rgba(0, 180, 255, 0.08);
 }
 
@@ -485,8 +493,8 @@ body::before {
 }
 
 @keyframes titleGlow {
-  0%,100% { text-shadow: 0 0 15px rgba(0, 180, 255, 0.3); }
-  50% { text-shadow: 0 0 35px rgba(160, 228, 255, 0.6); }
+  0%, 100% { text-shadow: 0 0 15px rgba(0, 180, 255, 0.3); }
+  50%      { text-shadow: 0 0 35px rgba(160, 228, 255, 0.6); }
 }
 
 .viewerTitle {
@@ -505,14 +513,13 @@ body::before {
 
 .viewerInfoPanel ul {
   list-style: none;
-  padding: 0;
+  padding: 1rem 1.5rem;
   margin: 0;
   display: grid;
   gap: 2rem;
   line-height: 1.9;
   font-size: 1.02rem;
   max-width: 48ch;
-  padding: 1rem 1.5rem;
 }
 
 .viewerInfoPanel li strong {
@@ -524,12 +531,6 @@ body::before {
   transition: transform 0.2s ease;
 }
 
-.viewerCanvasBox {
-  grid-area: canvas;
-  width: 640px;
-  height: 640px;
-}
-
 @media (max-width: 1100px) {
   .viewerGrid {
     grid-template-columns: 1fr;
@@ -537,12 +538,17 @@ body::before {
       "canvas"
       "info";
   }
+
   .viewerInfoPanel {
     min-height: auto;
     justify-content: flex-start;
     margin-top: 0.75rem;
   }
-  .viewerCanvasBox { width: 100%; height: 520px; }
+
+  .viewerCanvasBox {
+    width: 100%;
+    height: 520px;
+  }
 }
 
 .time-selector {
@@ -635,4 +641,60 @@ body::before {
   font-family: 'Orbitron', sans-serif;
   min-width: 280px;
   text-align: center;
+}
+
+/* Mobile / small screens */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+.leaflet-container {
+  overflow: hidden !important;
+}
+
+.map-wrapper {
+  height: 60vh;
+  min-height: 300px;
+  width: 100%;
+}
+
+#planet-canvas {
+  width: 80vw !important;
+  height: 80vw !important;
+  max-width: 420px;
+  max-height: 420px;
+}
+
+.viewerCanvasBox {
+  width: 100%;
+  height: 100vw;
+  max-width: 500px;
+  max-height: 500px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.viewerInfoPanel {
+  min-height: auto !important;
+  align-items: center;
+  text-align: center;
+}
+
+.time-selector {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 1rem !important;
+}
+
+.viewerTitle {
+  font-size: 2rem !important;
+}
+
+.intro-text,
+.panel-help,
+.coords-value {
+  font-size: 0.9rem;
 }
