@@ -196,6 +196,16 @@ async function loadPlanets(withPollution = false) {
         data-bortle={bortleLevel || ""}
         onClick={handleClick}
       />
+
+      <p style={{
+        marginTop: "0.75rem",
+        fontSize: "0.9rem",
+        opacity: 0.8,
+        color: "#a8c9ff",
+        textAlign: "center"
+      }}>
+        Click a planet to view its 3D model.
+      </p>
     </div>
   );
 }
