@@ -3,7 +3,9 @@ import PlanetCanvas from "./PlanetCanvas.jsx";
 import MapLeaflet from "./MapLeaflet.jsx";
 import TimeSelector from "./TimeSelector";
 import { adjustTimeByHours } from './utils/TimeUtils.mjs'; 
-import Viewer from "./Viewer.jsx";
+import { lazy, Suspense } from "react";
+
+const Viewer = lazy(() => import("./Viewer.jsx"));
 
 const earth = {
   name: "earth",
@@ -160,7 +162,10 @@ export default function App() {
 
 
         </section>
-        <Viewer planet={selectedPlanet} viewRef={viewRef} />
+        <Suspense fallback={<div>Loading 3D viewer...</div>}>
+          <Viewer planet={selectedPlanet} viewRef={viewRef} />
+        </Suspense>
+
       </main>
       <footer className="app-footer">
         <p className="footer-text">
