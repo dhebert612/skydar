@@ -167,18 +167,20 @@ async function loadPlanets(withPollution = false) {
         )}
       </div>
 
-      <div className={`pollution-info ${limitingMag !== null ? "show" : ""}`}>
-        {limitingMag !== null ? (
+      <div className={`pollution-info show`}>
+        {showLightPollution && limitingMag === null ? (
           <>
-            <p><strong>Limiting Magnitude:</strong> {limitingMag}</p>
-            <p style={{ color: getBortleColor(bortleLevel) }}>
-              <strong>Sky Quality:</strong> {bortleDescription ?? "No data for this area."}
+            <p style={{ color: "#ff8888" }}>
+              <strong>No light pollution data available for this area.</strong>
             </p>
+            <p>Try selecting another point on the map.</p>
           </>
         ) : (
           <>
-            <p><strong>Limiting Magnitude:</strong> --</p>
-            <p><strong>Sky Quality:</strong> --</p>
+            <p><strong>Limiting Magnitude:</strong> {limitingMag ?? "--"}</p>
+            <p style={{ color: getBortleColor(bortleLevel) }}>
+              <strong>Sky Quality:</strong> {bortleDescription ?? "--"}
+            </p>
           </>
         )}
       </div>
