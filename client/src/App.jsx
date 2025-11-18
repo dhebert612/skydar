@@ -27,6 +27,7 @@ const earth = {
 };
 
 export default function App() {
+  const [resetKey, setResetKey] = useState(0);
   const [selectedPlanet, setSelectedPlanet] = useState(earth)
   const viewRef = useRef(null);
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -131,9 +132,18 @@ export default function App() {
             </div>
 
             <div className="coords-actions">
-              <button className="coords-clear" onClick={() => setSelectedLocation(null)}>
+              <button
+                className="coords-clear"
+                onClick={() => {
+                  setSelectedLocation(null);     // Reset location
+                  setSelectedPlanet(earth);      // Reset to Earth model
+                  setSelectedTime(new Date());   // Reset time to NOW
+                  setResetKey(prev => prev + 1); // Force PlanetCanvas to remount
+                }}
+              >
                 CLEAR
               </button>
+
 
               <button
                 className="coords-copy"
@@ -155,6 +165,7 @@ export default function App() {
           <h2 id="planet-title">Visible Planets Above You</h2>
           <TimeSelector onTimeChange={handleTimeChange} currentTime={selectedTime} />
           <PlanetCanvas
+            key={resetKey}           
             lat={selectedLocation?.lat}
             lon={selectedLocation?.lng}
             time={selectedTime}
