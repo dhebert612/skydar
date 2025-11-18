@@ -31,12 +31,27 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
     setBortleLevel(null);
   }, [lat, lon, hasLoadedOnce]);
 
+  // Polyfilled requestIdleCallback for Safari support
+  const ric = window.requestIdleCallback || function (cb) {
+    return setTimeout(() => cb({ timeRemaining: () => 50 }), 0);
+  };
+
   useEffect(() => {
     if (lat == null || lon == null) return;
-    if (!hasLoadedOnce) {
-      loadPlanets(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (hasLoadedOnce) return;
+
+    const idleId = ric(() => {
+      loadPlanets(false); // run only when the browser is idle
+    });
+
+    return () => {
+      if (window.cancelIdleCallback) {
+        cancelIdleCallback(idleId);
+      } else {
+        clearTimeout(idleId);
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lat, lon, hasLoadedOnce]);
 
   useEffect(() => {
