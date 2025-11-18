@@ -363,6 +363,13 @@ body::before {
   }
 }
 
+@media (max-width: 900px) {
+  .preset-dropdown-container {
+    align-self: center;
+    margin: 0 auto;
+  }
+}
+
 .button-row {
   display: flex;
   align-items: center;
