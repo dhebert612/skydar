@@ -82,7 +82,6 @@ export default function Viewer({ planet, viewRef }) {
               <directionalLight position={[5, 5, 5]} intensity={1.1} />
 
               <Suspense fallback={<Html center>Loading…</Html>}>
-                <Environment preset="sunset" />
                 <PlanetSphere
                   textureURL={textureURL}
                   rotationHours={rotationHours}
