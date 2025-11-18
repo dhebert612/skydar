@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import express from 'express';
 import compression from 'compression';
 import createPlanetsRouter from './routers/planets.mjs';
@@ -40,7 +39,7 @@ export function createApp(db) {
   });
 
   // Error handler
-  app.use((err, req, res, next) => {
+  app.use((err, req, res, _next) => {
     const status = err.status || err.statusCode || 500;
     res.status(status).json({ error: err.message || 'Internal Server Error' });
   });

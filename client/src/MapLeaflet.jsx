@@ -54,9 +54,10 @@ export default function MapLeaflet({ value, onChange, className }) {
       >
       <TileLayer
         attribution="&copy; OpenStreetMap contributors &copy; Carto"
-        url="https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"
-        subdomains={['a', 'b', 'c', 'd']}
+        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"
+        subdomains={['a','b','c','d']}
       />
+
         <ClickHandler onChange={onChange} bounds={bounds} />
         {value && (
           <Marker
