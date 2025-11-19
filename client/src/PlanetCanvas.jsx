@@ -5,9 +5,20 @@ import { pickPlanetAt } from "./utils/picking";
 import { drawPlanets } from "./utils/drawPlanets";
 import { adjustPositions } from "./utils/layout";
 
-export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
+export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time, resetKey }) {
+
+  useEffect(() => {
+  // Reset all internal state when CLEAR is pressed
+  setShowLightPollution(false);
+  setLimitingMag(null);
+  setBortleDescription(null);
+  setBortleLevel(null);
+  setPlanets([]);
+  setError(null);
+  setHasLoadedOnce(false);
+  }, [resetKey]);
+
   const canvasRef = useRef(null);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [planets, setPlanets] = useState([]);
   const [limitingMag, setLimitingMag] = useState(null);
@@ -15,7 +26,6 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
   const [bortleLevel, setBortleLevel] = useState(null);
   const [showLightPollution, setShowLightPollution] = useState(false);
   const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  const [hasUserSelectedPoint, setHasUserSelectedPoint] = useState(false);
 
   const ric = useMemo(() => {
     return (
@@ -26,53 +36,50 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
     );
   }, []);
 
-  const loadPlanets = useCallback(async (withPollution = false) => {
-    setLoading(true);
-    setError(null);
+  const loadPlanets = useCallback(
+    async (withPollution = false) => {
+      setError(null);
 
-    const latNum = Number(lat);
-    const lonNum = Number(lon);
-    if (!Number.isFinite(latNum) || !Number.isFinite(lonNum)) {
-      setError("Coordinates missing. Pick a point on the map first.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const planetsList = await fetchVisiblePlanets(latNum, lonNum, time.toISOString());
-
-      let lm = null, description = null, bortleCode = null;
-      if (withPollution) {
-        const pol = await fetchLightPollution(latNum, lonNum);
-        lm = pol.limitingMag ?? null;
-        description = pol.description ?? null;
-        bortleCode = pol.bortle ?? null;
+      const latNum = Number(lat);
+      const lonNum = Number(lon);
+      if (!Number.isFinite(latNum) || !Number.isFinite(lonNum)) {
+        setError("Coordinates missing. Pick a point on the map first.");
+        return;
       }
 
-      setLimitingMag(lm);
-      setBortleDescription(description);
-      setBortleLevel(bortleCode);
+      try {
+        const planetsList = await fetchVisiblePlanets(latNum, lonNum, time.toISOString());
 
-      const laidOut = adjustPositions(planetsList);
-      setPlanets(laidOut);
+        let lm = null,
+          description = null,
+          bortleCode = null;
+        if (withPollution) {
+          const pol = await fetchLightPollution(latNum, lonNum);
+          lm = pol.limitingMag ?? null;
+          description = pol.description ?? null;
+          bortleCode = pol.bortle ?? null;
+        }
 
-      drawPlanets(canvasRef.current, laidOut, lm);
-      setHasLoadedOnce(true);
-    } catch (err) {
-      console.error(err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [lat, lon, time]);
+        setLimitingMag(lm);
+        setBortleDescription(description);
+        setBortleLevel(bortleCode);
+
+        const laidOut = adjustPositions(planetsList);
+        setPlanets(laidOut);
+
+        drawPlanets(canvasRef.current, laidOut, lm);
+        setHasLoadedOnce(true);
+      } catch (err) {
+        console.error(err);
+        setError(err.message);
+      }
+    },
+    [lat, lon, time]
+  );
 
   // Reset when location changes
   useEffect(() => {
     if (lat == null || lon == null) return;
-
-    if (hasLoadedOnce && !(lat === 45.5017 && lon === -73.5673)) {
-      setHasUserSelectedPoint(true);
-    }
 
     setShowLightPollution(false);
     setLimitingMag(null);
@@ -114,7 +121,7 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
     const clickedKey = String(p.name).toLowerCase();
 
     if (typeof setSelectedPlanet === "function") {
-      setSelectedPlanet(prev => ({
+      setSelectedPlanet((prev) => ({
         ...prev,
         ...p,
         name: clickedKey,
@@ -122,9 +129,9 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
       }));
 
       fetchPlanetMeta(p.name)
-        .then(data => {
+        .then((data) => {
           if (!data) return;
-          setSelectedPlanet(prev => {
+          setSelectedPlanet((prev) => {
             if (prev?.name && prev.name !== clickedKey) return prev;
 
             return {
@@ -142,17 +149,9 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
 
   return (
     <div id="planet-container">
-      <p style={{ color: '#999', fontSize: '14px' }}>
-        Viewing time: {time.toLocaleString()}
-      </p>
+      <p style={{ color: "#999", fontSize: "14px" }}>Viewing time: {time.toLocaleString()}</p>
 
       <div className="button-row">
-        {hasUserSelectedPoint && (
-          <button id="planet-button" onClick={() => loadPlanets(false)} disabled={loading}>
-            {loading ? "Loading..." : "Show Visible Planets"}
-          </button>
-        )}
-
         {hasLoadedOnce && (
           <label className="toggle-inline">
             <input
@@ -179,7 +178,9 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
           </>
         ) : (
           <>
-            <p><strong>Limiting Magnitude:</strong> {limitingMag ?? "--"}</p>
+            <p>
+              <strong>Limiting Magnitude:</strong> {limitingMag ?? "--"}
+            </p>
             <p style={{ color: getBortleColor(bortleLevel) }}>
               <strong>Sky Quality:</strong> {bortleDescription ?? "--"}
             </p>
@@ -199,13 +200,15 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time }) {
         onClick={handleClick}
       />
 
-      <p style={{
-        marginTop: "0.75rem",
-        fontSize: "0.9rem",
-        opacity: 0.8,
-        color: "#a8c9ff",
-        textAlign: "center"
-      }}>
+      <p
+        style={{
+          marginTop: "0.75rem",
+          fontSize: "0.9rem",
+          opacity: 0.8,
+          color: "#a8c9ff",
+          textAlign: "center",
+        }}
+      >
         Click a planet to view its 3D model.
       </p>
     </div>
