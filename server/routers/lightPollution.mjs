@@ -3,6 +3,25 @@
 import express from 'express';
 import { getBortle } from '../utils/bortle.mjs';
 
+/**
+ * Light Pollution API Router
+ *
+ * Provides an endpoint to fetch the nearest light pollution measurement based
+ * on latitude and longitude. Uses a 2dsphere geospatial query and converts
+ * limiting magnitude values to Bortle class information.
+ *
+ * @module routers/lightPollutionRouter
+ */
+
+/**
+ * @typedef {Object} LightPollutionResponse
+ * @property {number} lat - The latitude used for the query.
+ * @property {number} lon - The longitude used for the query.
+ * @property {number} limitingMag - The limiting magnitude of the nearest data point.
+ * @property {number} bortle - The computed Bortle scale class.
+ * @property {string} description - Human-friendly explanation of the Bortle class.
+ */
+
 export default function lightPollutionRouter(db) {
   const router = express.Router();
 
@@ -28,6 +47,18 @@ export default function lightPollutionRouter(db) {
    *       500: { description: Server error }
    */
 
+  /**
+   * Handler for GET /api/v1/lightpollution
+   *
+   * @function getLightPollution
+   * @description
+   * Finds the nearest light pollution value using geospatial search and returns
+   * limiting magnitude with its Bortle class. Sets a 1-hour browser cache.
+   *
+   * @param {express.Request} req - Incoming request
+   * @param {express.Response} res - Response to send back
+   * @returns {void} Sends JSON response of type {@link LightPollutionResponse}
+   */
   router.get('/v1/lightpollution', async (req, res) => {
     const { lat, lon } = req.query;
 

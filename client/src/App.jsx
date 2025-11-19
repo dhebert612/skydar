@@ -30,12 +30,9 @@ export default function App() {
   const [resetKey, setResetKey] = useState(0);
   const [selectedPlanet, setSelectedPlanet] = useState(earth)
   const viewRef = useRef(null);
-  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [selectedLocation, setSelectedLocation] = useState({ lat: 45.5017, lng: -73.5673 });
   const [selectedTime, setSelectedTime] = useState(new Date());
 
-  useEffect(() => {
-    if (!selectedLocation) setSelectedLocation({ lat: 45.5017, lng: -73.5673 });
-  }, [selectedLocation]);
 
   useEffect(() => {
     function handleMouseMove(e) {
@@ -143,7 +140,7 @@ export default function App() {
               <button
                 className="coords-clear"
                 onClick={() => {
-                  setSelectedLocation(null);     // Reset location
+                  setSelectedLocation({ lat: 45.5017, lng: -73.5673 });     // Reset location
                   setSelectedPlanet(earth);      // Reset to Earth model
                   setSelectedTime(new Date());   // Reset time to NOW
                   setResetKey(prev => prev + 1); // Force PlanetCanvas to remount
@@ -181,6 +178,7 @@ export default function App() {
           >
             <PlanetCanvas
               key={resetKey}
+              resetKey={resetKey}
               lat={selectedLocation?.lat}
               lon={selectedLocation?.lng}
               time={selectedTime}
