@@ -202,6 +202,7 @@ body::before {
   align-items: start;
   justify-content: center;
   min-height: 80vh;
+  width: 100%;
 }
 
 .map-panel,
@@ -463,6 +464,8 @@ body::before {
   box-shadow: 0 0 20px rgba(0, 180, 255, 0.08);
   animation: introGlow 4s ease-in-out infinite alternate;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  min-height: 640px;
 }
 
 .viewerPanel.viewerPanel--wide:hover {
@@ -482,6 +485,8 @@ body::before {
   background: url("./images/milky_way.jpg") center/cover no-repeat;
   background-blend-mode: overlay;
   box-shadow: 0 0 30px rgba(0, 180, 255, 0.08);
+
+  min-height: 640px;
 }
 
 .viewerCanvasBox {
