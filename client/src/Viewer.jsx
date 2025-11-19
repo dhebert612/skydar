@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Environment, Html } from '@react-three/drei'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState, useRef } from 'react'
 import PlanetSphere from './Sphere'
 
 //https://r3f.docs.pmnd.rs/api/canvas
@@ -43,25 +43,39 @@ export default function Viewer({ planet, viewRef }) {
 
   const fov = 45;
 
-  // Keep lazy loading logic using intersection observer
+  const containerRef = useRef(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
-    const el = viewRef?.current;
-    if (!el) return;
+  const el = containerRef.current;
+  if (!el) {
+    setInView(true);
+    return;
+  }
 
-    const observer = new IntersectionObserver(entries => {
+  if (typeof IntersectionObserver === "undefined") {
+    setInView(true);
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.intersectionRatio > 0.1) {
           setInView(true);
           observer.disconnect();
         }
       });
-    });
+    },
+    {
+      root: null,
+      threshold: 0.1,
+    }
+  );
 
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [viewRef]);
+  observer.observe(el);
+  return () => observer.disconnect();
+  }, []);
 
   return (
     <section className="viewerPanel viewerPanel--wide" ref={viewRef}>

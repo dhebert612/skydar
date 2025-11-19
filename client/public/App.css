@@ -484,6 +484,16 @@ body::before {
   box-shadow: 0 0 30px rgba(0, 180, 255, 0.08);
 }
 
+.viewerCanvasBox {
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1 / 1;
+}
+
+.viewerInfoPanel {
+  min-height: 220px;
+}
+
 .viewerInfoPanel {
   grid-area: info;
   display: flex;
