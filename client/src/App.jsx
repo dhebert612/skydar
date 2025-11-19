@@ -173,8 +173,17 @@ export default function App() {
 
 
         </section>
-        <Suspense fallback={<div>Loading 3D viewer...</div>}>
-          <Viewer planet={selectedPlanet} viewRef={viewRef} />
+        <Suspense
+          fallback={
+            <section
+              className="viewerPanel viewerPanel--wide"
+              style={{ minHeight: "640px" }}
+            >
+              Loading 3D viewer...
+            </section>
+          }
+        >
+          <Viewer planet={selectedPlanet} />
         </Suspense>
 
       </main>
