@@ -2,6 +2,18 @@
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 
+/**
+ * Planets API Router
+ *
+ * Provides endpoints to get:
+ *  - Visible planets above the horizon
+ *  - Metadata for all planets
+ *  - Metadata for a specific planet
+ *
+ * Metadata is loaded from MongoDB at startup and cached in memory for fast access.
+ */
+
+
 const router = express.Router();
 const EARTH_ROATION_PERIOUD = 23.934469591898022;
 const EARTH_RADIUS_KM = 6371.1;
@@ -9,6 +21,25 @@ const EARTH_RADIUS_KM = 6371.1;
 let META_BY_NAME = new Map();
 let META_ALL_CACHE = null;
 const META_NAME_CACHE = new Map();
+
+/**
+ * @typedef {Object} PlanetMeta
+ * @property {string} wikiname - Name used on Wikipedia
+ * @property {number[]} colour - RGBA color values (0–1 floats)
+ * @property {number} size - Radius in kilometers
+ * @property {number} absMag - Absolute magnitude
+ * @property {number} period - Rotation period (hours)
+ * @property {number} tiltDeg - Axial tilt in degrees
+ */
+
+/**
+ * @typedef {Object} PlanetDerivedFields
+ * @property {string|null} wikiUrl - Full Wikipedia URL
+ * @property {number|null} sizeVsEarth - Size relative to Earth's radius (=1)
+ * @property {string|null} brightnessHint - Description of brightness
+ * @property {number} periodScale - Rotation period relative to Earth
+ * @property {number} dayLengthVsEarth - Day length relative to Earth
+ */
 
 function setAllMetaCache(arr) { 
   META_ALL_CACHE = arr; 
@@ -26,6 +57,14 @@ function getNameMetaCache(key) {
   return META_NAME_CACHE.get(key) || null; 
 }
 
+/**
+ * Validates query params for /planets/visible.
+ * Ensures lat/lon are valid numbers, isoDate is valid, and altMin is 0–90.
+ *
+ * @param {express.Request} req
+ * @param {express.Response} res
+ * @param {express.NextFunction} next
+ */
 function validateVisibleParams(req, res, next) {
   const { lat, lon, isoDate, altMin } = req.query;
 
@@ -65,6 +104,10 @@ function validateVisibleParams(req, res, next) {
   next();
 }
 
+/**
+ * Validates a planet name from the route params.
+ * Converts the name to lowercase and rejects empty values.
+ */
 function validateName(req, res, next) {
   const { name } = req.params;
   if (!name || typeof name !== 'string') {
@@ -74,6 +117,12 @@ function validateName(req, res, next) {
   next();
 }
 
+/**
+ * Converts absolute magnitude into a brightness description string.
+ *
+ * @param {number} absMag
+ * @returns {string|null}
+ */
 function brightnessHintFromAbsMag(absMag) {
   if (!Number.isFinite(absMag)) return null;
   if (absMag <= -4) return 'Extremely bright';
@@ -82,6 +131,13 @@ function brightnessHintFromAbsMag(absMag) {
   return 'Dim';
 }
 
+/**
+ * Generates derived metadata fields for a given planet.
+ *
+ * @param {string} name - Planet name
+ * @param {PlanetMeta} meta - Base metadata
+ * @returns {PlanetDerivedFields}
+ */
 function makeDerivedFields(name, meta) {
   const size = Number(meta?.size);
   const absMag = Number(meta?.absMag);
