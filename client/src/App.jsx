@@ -1,10 +1,10 @@
 import { useEffect, useState, useRef } from "react";
-import PlanetCanvas from "./PlanetCanvas.jsx";
-import MapLeaflet from "./MapLeaflet.jsx";
 import TimeSelector from "./TimeSelector";
 import { adjustTimeByHours } from './utils/TimeUtils.mjs'; 
 import { lazy, Suspense } from "react";
 
+const MapLeaflet = lazy(() => import("./MapLeaflet.jsx"));
+const PlanetCanvas = lazy(() => import("./PlanetCanvas.jsx"));
 const Viewer = lazy(() => import("./Viewer.jsx"));
 
 const earth = {
@@ -115,11 +115,19 @@ export default function App() {
         <section className="map-panel">
           <h3 className="panel-title">Pick an observation point</h3>
           <p className="panel-help">Click anywhere on the map to set your location.</p>
-          <MapLeaflet
-            value={selectedLocation}
-            onChange={setSelectedLocation}
-            className="map-wrapper"
-          />
+          <Suspense
+            fallback={
+              <div className="map-wrapper map-loading">
+                <p>Loading map…</p>
+              </div>
+            }
+          >
+            <MapLeaflet
+              value={selectedLocation}
+              onChange={setSelectedLocation}
+              className="map-wrapper"
+            />
+          </Suspense>
 
           <div className="coords-row">
             <div className="coords-left">
@@ -164,12 +172,21 @@ export default function App() {
         <section className="canvas-panel">
           <h2 id="planet-title">Visible Planets Above You</h2>
           <TimeSelector onTimeChange={handleTimeChange} currentTime={selectedTime} />
-          <PlanetCanvas
-            key={resetKey}           
-            lat={selectedLocation?.lat}
-            lon={selectedLocation?.lng}
-            time={selectedTime}
-            setSelectedPlanet={handlePlanetSelect} />
+          <Suspense
+            fallback={
+              <div className="planet-canvas-loading">
+                <p>Preparing sky view…</p>
+              </div>
+            }
+          >
+            <PlanetCanvas
+              key={resetKey}
+              lat={selectedLocation?.lat}
+              lon={selectedLocation?.lng}
+              time={selectedTime}
+              setSelectedPlanet={handlePlanetSelect}
+            />
+          </Suspense>
 
 
         </section>

@@ -482,7 +482,7 @@ body::before {
   gap: 2rem;
   padding: 2rem;
   border-radius: 12px;
-  background: url("./images/milky_way.jpg") center/cover no-repeat;
+  background: url("../public/images/milky_way.jpg") center/cover no-repeat;
   background-blend-mode: overlay;
   box-shadow: 0 0 30px rgba(0, 180, 255, 0.08);
 
