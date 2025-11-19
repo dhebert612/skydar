@@ -43,39 +43,25 @@ export default function Viewer({ planet, viewRef }) {
 
   const fov = 45;
 
-  const containerRef = useRef(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
-  const el = containerRef.current;
-  if (!el) {
-    setInView(true);
-    return;
-  }
+    const el = viewRef?.current;
+    if (!el) return;
 
-  if (typeof IntersectionObserver === "undefined") {
-    setInView(true);
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    entries => {
+    const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (entry.isIntersecting || entry.intersectionRatio > 0.1) {
+        if (entry.isIntersecting) {
           setInView(true);
           observer.disconnect();
         }
       });
-    },
-    {
-      root: null,
-      threshold: 0.1,
-    }
-  );
+    });
 
-  observer.observe(el);
-  return () => observer.disconnect();
-  }, []);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [viewRef]);
+
 
   return (
     <section className="viewerPanel viewerPanel--wide" ref={viewRef}>
@@ -96,6 +82,7 @@ export default function Viewer({ planet, viewRef }) {
               <directionalLight position={[5, 5, 5]} intensity={1.1} />
 
               <Suspense fallback={<Html center>Loading…</Html>}>
+                <Environment preset="sunset" />
                 <PlanetSphere
                   textureURL={textureURL}
                   rotationHours={rotationHours}

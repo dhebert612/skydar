@@ -173,24 +173,9 @@ export default function App() {
 
 
         </section>
-        <Suspense
-          fallback={
-            <section className="viewerPanel viewerPanel--wide">
-              <div className="viewerGrid">
-                <div className="viewerInfoPanel viewerInfoPanel--skeleton">
-                  <div className="skeleton-line skeleton-line--title" />
-                  <div className="skeleton-line" />
-                  <div className="skeleton-line" />
-                </div>
-                <div className="viewerCanvasBox viewerCanvasBox--skeleton">
-                </div>
-              </div>
-            </section>
-          }
-        >
-          <Viewer planet={selectedPlanet} />
+        <Suspense fallback={<div>Loading 3D viewer...</div>}>
+          <Viewer planet={selectedPlanet} viewRef={viewRef} />
         </Suspense>
-
 
       </main>
       <footer className="app-footer">
