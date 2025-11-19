@@ -1,4 +1,3 @@
-/* eslint-disable max-len */
 import express from 'express';
 import { planetsAbove } from '../utils/ephemeris.mjs';
 
@@ -13,14 +12,14 @@ import { planetsAbove } from '../utils/ephemeris.mjs';
  * Metadata is loaded from MongoDB at startup and cached in memory for fast access.
  */
 
-
 const router = express.Router();
-const EARTH_ROATION_PERIOUD = 23.934469591898022;
-const EARTH_RADIUS_KM = 6371.1;
 
-let META_BY_NAME = new Map();
-let META_ALL_CACHE = null;
-const META_NAME_CACHE = new Map();
+const earthRotationPeriod = 23.934469591898022;
+const earthRadiusKm = 6371.1;
+
+let metaByName = new Map();
+let metaAllCache = null;
+const metaNameCache = new Map();
 
 /**
  * @typedef {Object} PlanetMeta
@@ -41,20 +40,20 @@ const META_NAME_CACHE = new Map();
  * @property {number} dayLengthVsEarth - Day length relative to Earth
  */
 
-function setAllMetaCache(arr) { 
-  META_ALL_CACHE = arr; 
+function setAllMetaCache(arr) {
+  metaAllCache = arr;
 }
 
-function getAllMetaCache() { 
-  return META_ALL_CACHE; 
+function getAllMetaCache() {
+  return metaAllCache;
 }
 
-function setNameMetaCache(key, data) { 
-  META_NAME_CACHE.set(key, data); 
+function setNameMetaCache(key, data) {
+  metaNameCache.set(key, data);
 }
 
-function getNameMetaCache(key) { 
-  return META_NAME_CACHE.get(key) || null; 
+function getNameMetaCache(key) {
+  return metaNameCache.get(key) || null;
 }
 
 /**
@@ -127,7 +126,7 @@ function brightnessHintFromAbsMag(absMag) {
   if (!Number.isFinite(absMag)) return null;
   if (absMag <= -4) return 'Extremely bright';
   if (absMag <= -2) return 'Very bright';
-  if (absMag <=  0) return 'Bright';
+  if (absMag <= 0) return 'Bright';
   return 'Dim';
 }
 
@@ -143,9 +142,10 @@ function makeDerivedFields(name, meta) {
   const absMag = Number(meta?.absMag);
   const period = Number(meta?.period);
 
-  const sizeVsEarth = Number.isFinite(size) ? size / EARTH_RADIUS_KM : null;
-  const periodScale = Number.isFinite(period) ? period / EARTH_ROATION_PERIOUD : 1;
+  const sizeVsEarth = Number.isFinite(size) ? size / earthRadiusKm : null;
+  const periodScale = Number.isFinite(period) ? period / earthRotationPeriod : 1;
   const dayLengthVsEarth = periodScale;
+
   const wikiname = meta?.wikiname ?? name;
   const wikiUrl = wikiname
     ? `https://en.wikipedia.org/wiki/${String(wikiname).replaceAll(' ', '_')}`
@@ -173,19 +173,22 @@ export default function planetsRouter(db) {
       if (db.collection && typeof db.collection.find === 'function') {
         const allPlanets = await db.collection.find().toArray();
 
-        META_BY_NAME = new Map(
-          allPlanets.map(o => [o.name.toLowerCase(), {
-            wikiname: o.wikiname ?? o.name,
-            colour: o.color,
-            size: o.size,
-            absMag: o.absMag,
-            period: o.rotation.period,
-            tiltDeg: o.rotation.axialTilt
-          }])
+        metaByName = new Map(
+          allPlanets.map(o => [
+            o.name.toLowerCase(),
+            {
+              wikiname: o.wikiname ?? o.name,
+              colour: o.color,
+              size: o.size,
+              absMag: o.absMag,
+              period: o.rotation.period,
+              tiltDeg: o.rotation.axialTilt,
+            },
+          ])
         );
 
         setAllMetaCache(
-          Array.from(META_BY_NAME.entries()).map(([name, meta]) => {
+          Array.from(metaByName.entries()).map(([name, meta]) => {
             return { name, ...meta, ...makeDerivedFields(name, meta) };
           })
         );
@@ -228,117 +231,55 @@ export default function planetsRouter(db) {
    */
   router.get('/v1/planets/visible', validateVisibleParams, (req, res) => {
     const { lat, lon, isoDate, altMin } = req.visibleQuery;
-    const visiblePlanets = planetsAbove(parseFloat(lat), parseFloat(lon), isoDate, altMin);
+
+    const visiblePlanets = planetsAbove(
+      parseFloat(lat),
+      parseFloat(lon),
+      isoDate,
+      altMin
+    );
 
     const planets = visiblePlanets.map(p => {
       const key = p.name.toLowerCase();
-      const meta = META_BY_NAME.get(key) || {};
+      const meta = metaByName.get(key) || {};
       const derived = makeDerivedFields(key, meta);
 
       return {
         ...p,
         ...meta,
-        ...derived
+        ...derived,
       };
     });
 
     res.json({ planets });
   });
 
-
   /**
- * @swagger
- * /api/v1/planets:
- *   get:
- *     summary: Get metadata for all supported planets
- *     tags: [Planets]
- *     responses:
- *       200:
- *         description: List of planets with metadata and derived fields
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 planets:
- *                   type: array
- *                   items:
- *                     type: object
- *                     required: [name, wikiname, colour, size, absMag, period, tiltDeg, wikiUrl, sizeVsEarth, brightnessHint, periodScale, dayLengthVsEarth]
- *                     properties:
- *                       name:                { type: string, example: "jupiter" }
- *                       wikiname:            { type: string, example: "Jupiter" }
- *                       colour:
- *                         type: array
- *                         description: RGBA (0–1 floats)
- *                         items: { type: number }
- *                         minItems: 4
- *                         maxItems: 4
- *                         example: [0.87, 0.62, 0.4, 1]
- *                       size:                { type: number, description: Radius (km), example: 69911 }
- *                       absMag:              { type: number, example: -9.4 }
- *                       period:              { type: number, description: Rotation period (hours), example: 9.927953 }
- *                       tiltDeg:             { type: number, description: Axial tilt (degrees), example: 3.13 }
- *                       wikiUrl:             { type: string, format: uri, example: "https://en.wikipedia.org/wiki/Jupiter" }
- *                       sizeVsEarth:         { type: number, description: Radius relative to Earth (=1.0), example: 10.973144354977947 }
- *                       brightnessHint:      { type: string, example: "Extremely bright" }
- *                       periodScale:         { type: number, description: Rotation period vs Earth, example: 0.4147972848063731 }
- *                       dayLengthVsEarth:    { type: number, description: Day length vs Earth, example: 0.4147972848063731 }
- */
+   * @swagger
+   * /api/v1/planets:
+   *   get:
+   *     summary: Get metadata for all supported planets
+   */
   router.get('/v1/planets', (req, res) => {
     const cachedAll = getAllMetaCache();
     if (cachedAll) {
       return res.json({ planets: cachedAll });
     }
-    const fallback = Array.from(META_BY_NAME.entries()).map(([name, meta]) => {
+
+    const fallback = Array.from(metaByName.entries()).map(([name, meta]) => {
       return { name, ...meta, ...makeDerivedFields(name, meta) };
     });
+
     setAllMetaCache(fallback);
     res.json({ planets: fallback });
   });
 
   /**
- * @swagger
- * /api/v1/planets/{name}:
- *   get:
- *     summary: Get metadata for a single planet
- *     tags: [Planets]
- *     parameters:
- *       - in: path
- *         name: name
- *         required: true
- *         schema: { type: string }
- *         example: "jupiter"
- *     responses:
- *       200:
- *         description: Planet metadata (includes derived fields)
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               required: [name, wikiname, colour, size, absMag, period, tiltDeg, wikiUrl, sizeVsEarth, brightnessHint, periodScale, dayLengthVsEarth]
- *               properties:
- *                 name:                { type: string, example: "jupiter" }
- *                 wikiname:            { type: string, example: "Jupiter" }
- *                 colour:
- *                   type: array
- *                   description: RGBA (0–1 floats)
- *                   items: { type: number }
- *                   minItems: 4
- *                   maxItems: 4
- *                   example: [0.87, 0.62, 0.4, 1]
- *                 size:                { type: number, description: Radius (km), example: 69911 }
- *                 absMag:              { type: number, example: -9.4 }
- *                 period:              { type: number, description: Rotation period (hours), example: 9.927953 }
- *                 tiltDeg:             { type: number, description: Axial tilt (degrees), example: 3.13 }
- *                 wikiUrl:             { type: string, format: uri, example: "https://en.wikipedia.org/wiki/Jupiter" }
- *                 sizeVsEarth:         { type: number, description: Radius relative to Earth (=1.0), example: 10.973144354977947 }
- *                 brightnessHint:      { type: string, example: "Extremely bright" }
- *                 periodScale:         { type: number, description: Rotation period vs Earth, example: 0.4147972848063731 }
- *                 dayLengthVsEarth:    { type: number, description: Day length vs Earth, example: 0.4147972848063731 }
- *       404:
- *         description: Unknown planet
- */
+   * @swagger
+   * /api/v1/planets/{name}:
+   *   get:
+   *     summary: Get metadata for a single planet
+   */
   router.get('/v1/planets/:name', validateName, (req, res) => {
     const key = req.planetName;
 
@@ -347,7 +288,7 @@ export default function planetsRouter(db) {
       return res.json(hit);
     }
 
-    const meta = META_BY_NAME.get(key);
+    const meta = metaByName.get(key);
     if (!meta) {
       return res.status(404).json({ error: `Unknown planet: ${key}` });
     }
