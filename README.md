@@ -12,6 +12,8 @@ Pick any point on the map and see the planets that are visible above you. The pr
 
 ![Skydar Screenshot](screenshots/screenshot1.png)
 ![Skydar Screenshot](screenshots/screenshot2.png)
+![Skydar Screenshot](screenshots/screenshot3.png)
+![Skydar Screenshot](screenshots/screenshot4.png)
 
 The split-panel design shows the interactive map on the left and the sky dome visualization on the right, with the 3D planet viewer below. Planets are displayed on a circular sky dome based on their altitude and azimuth coordinates, which shows their actual positions relative to the chosen location.
 
