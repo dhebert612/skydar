@@ -10,8 +10,12 @@ export default function QuickLocations({ onSelect }) {
 
   return (
     <div className="quick-locations">
-      <label className="ql-label">Quick Locations</label>
+      <label htmlFor="quick-location-select" className="ql-label">
+        Quick Locations
+      </label>
+
       <select
+        id="quick-location-select"
         className="ql-select"
         onChange={(e) => {
           const idx = Number(e.target.value);
