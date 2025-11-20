@@ -3,7 +3,7 @@
 ## Introduction and Methodology
 
 ### How we gathered data
-We used the "Performance" tab in DevTools tab and also using lighthouse.
+We used the "Performance" tab in DevTools tab and also used lighthouse.
 This allowed us to get information about DCL, FCP, LCP, TBT, and Render-Blocking Requests and how it was affected negatively
 
 ### Report Environment
@@ -21,7 +21,7 @@ To ensure our results were accurate.
 
 ## Baseline Performance
 
-We used two main tools to evaluate the initial performance. DevTools Performance tab allowed us to provide detailed timings for DCL, FCP, LCP, TBT(Scripting time) and Render-Blocking Requests which allows us to see how much we improved our website. Lighthouse allowed us to target what problems were linked to latency in certain areas, such as large CSS files which causes render-blocking, large JS files which cause a lot of work on the main thread, importing large fonts takes time and causes render-blocking and many other issues. Together we can target specific issues and demonstrate how it impacts our baseline measurements. There was issue about shifting which we can clearly see on the initial load but other then that most of the isues are noticable on slower networks where the time differnce can be impacted a lot.
+We used two main tools to evaluate the initial performance. DevTools Performance tab allowed us to provide detailed timings for DCL, FCP, LCP, TBT(Scripting time) and Render-Blocking Requests which allows us to see how much we improved our website. Lighthouse allowed us to target what problems were linked to latency in certain areas, such as large CSS files which causes render-blocking, large JS files which cause a lot of work on the main thread, importing large fonts takes time and causes render-blocking and many other issues. Together we can target specific issues and demonstrate how it impacts our baseline measurements. There were issue about shifting which we can clearly see on the initial load but other then that most of the isues were noticable on slower networks where the time differnce can be impacted a lot.
 
 
 ## Summary of Changes 
@@ -137,6 +137,6 @@ Among all the changes made, the optimizations that had the biggest impact were t
 
 Other changes also played a role. Using an IntersectionObserver stopped the 3D viewer from running before it was truly needed. This cut down on main thread work during the initial paint. Adding a fixed width to the app prevented layout shifts caused by the viewer’s delayed load. Attempts to manually split the CSS into “critical” and “non critical” files actually harmed performance. The second file still blocked rendering and caused layout shifts. Lighthouse results showed that it was better to let Vite bundle everything into a single optimized stylesheet instead of trying to override the bundler with a custom split.
 
-A surprising finding was how much of the initial load time came from the 3D viewer, even before the user scrolled to it. Moving it behind a lazy import and viewport based loading led to a bigger improvement than expected. It was also surprising how much faster the map became simply by switching to Carto. This was a network level change that noticeably improved smoothness.
+A surprising finding was how much of the initial load time came from the 3D viewer, even before the user scrolled to it. Moving it behind a lazy import and viewport based loading led to a bigger improvement than expected. It was also surprising how much faster the map became simply by switching to Carto. This was a change that noticeably improved smoothness.
 
 In conclusion, these fixes taught us a few important lessons. First, even small network requests, like fonts or map tiles, can significantly affect performance. Second, lazy loading is very effective for isolating heavy components and preventing them from blocking the first paint. Finally, layout stability and CSS choices had great impact on LCP and CLS because small adjustments can change Lighthouse results by a lot. These improvements made the project load faster, feel smoother for user experience, and work across all devices (Mobile, desktop)...
