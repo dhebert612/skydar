@@ -1,5 +1,7 @@
 import { MongoClient, ServerApiVersion } from 'mongodb';
 import process from 'node:process';
+import dotenv from 'dotenv';
+
 
 let instance = null;
 
@@ -15,6 +17,7 @@ class DB {
   }
 
   async connect(dbName) {
+    dotenv.config();
     if (instance.db) return;
 
     const dbUrl = process.env.ATLAS_URI_PROD;
