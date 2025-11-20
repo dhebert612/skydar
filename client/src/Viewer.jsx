@@ -18,9 +18,9 @@ export default function Viewer({ planet, viewRef }) {
   const earthRadiusKm = 6371.1;
   const sizeVsEarth = Number.isFinite(meanRadiusKm) ? (meanRadiusKm / earthRadiusKm) : null;
 
-  const EARTH_ROTATION_H = 23.934469591898022;
+  const earthRotationHours = 23.934469591898022;
   const periodScaleFromRotation = Number.isFinite(planet?.rotation?.period)
-    ? (planet.rotation.period / EARTH_ROTATION_H)
+    ? (planet.rotation.period / earthRotationHours)
     : null;
   const dayLengthVsEarth = Number.isFinite(planet?.periodScale)
     ? planet.periodScale

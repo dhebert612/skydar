@@ -36,7 +36,7 @@ export function createApp(db) {
    * Swagger documentation route.
    * Serves API docs at /api-docs.
    */
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
   /** Enable gzip compression for API and static responses. */
   app.use(compression());
