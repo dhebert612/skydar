@@ -4,6 +4,7 @@ import MapLeaflet from "./MapLeaflet.jsx";
 import TimeSelector from "./TimeSelector";
 import { adjustTimeByHours } from './utils/TimeUtils.mjs'; 
 import { lazy, Suspense } from "react";
+import QuickLocations from "./QuickLocations";
 
 const Viewer = lazy(() => import("./Viewer.jsx"));
 
@@ -155,6 +156,13 @@ export default function App() {
                 COPY
               </button>
             </div>
+          </div>
+          <div className="quick-locations-container">
+            <h4 className="ql-title">Quick Location Presets</h4>
+
+            <QuickLocations
+              onSelect={(loc) => setSelectedLocation({ lat: loc.lat, lng: loc.lng })}
+            />
           </div>
         </section>
 

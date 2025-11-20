@@ -599,8 +599,11 @@ body::before {
 
 .preset-dropdown-container {
   position: relative;
-  display: inline-block;
-  align-self: flex-end;
+  display: flex;            
+  justify-content: center;  
+  align-items: center;      
+  width: 100%;              
+  margin-top: 0.5rem;     
 }
 
 .preset-toggle-btn {
@@ -649,6 +652,45 @@ body::before {
   min-width: 280px;
   text-align: center;
 }
+
+.quick-locations {
+  margin-top: 20px;
+  padding: 15px;
+  padding-bottom: 2.8rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.ql-label {
+  display: block;
+  color: #a8c9ff;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.quick-locations-container {
+  width: 100%;
+  text-align: center;
+  border-top: 1px solid rgba(0, 180, 255, 0.15);
+}
+
+.ql-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+  background: linear-gradient(90deg, #00b4ff, #a0e4ff);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 10px rgba(160, 228, 255, 0.25);
+}
+
+.quick-locations-container select,
+.quick-locations-container .ql-select {
+  margin-top: 0.3rem;
+  width: 70%;
+  max-width: 340px;
+}
+
 
 /* Mobile / small screens */
 
