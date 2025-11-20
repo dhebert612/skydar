@@ -1,6 +1,5 @@
 import { MongoClient, ServerApiVersion } from 'mongodb';
 import process from 'node:process';
-import fs from 'node:fs';
 
 let instance = null;
 
@@ -11,22 +10,12 @@ class DB {
       this.mongoClient = null;
       this.db = null;
       this.collection = null;
-      this.envLoaded = false;
     }
     return instance;
   }
 
-  loadEnvOnce() {
-    if (!this.envLoaded && fs.existsSync('.env') && typeof process.loadEnvFile === 'function') {
-      process.loadEnvFile('.env');
-      this.envLoaded = true;
-    }
-  }
-
   async connect(dbName) {
     if (instance.db) return;
-
-    this.loadEnvOnce();
 
     const dbUrl = process.env.ATLAS_URI_PROD;
     if (!dbUrl) {
