@@ -25,14 +25,19 @@ const TimeSelector = ({ onTimeChange, currentTime }) => {
   return (
     <div className="time-selector">
       <div className="datetime-input-wrapper">
-        <label className="datetime-label">Pick Date & Time:</label>
+        <label htmlFor="datetime-input" className="datetime-label">
+          Pick Date & Time:
+        </label>
+
         <input
+          id="datetime-input"
           type="datetime-local"
           value={toDateTimeLocal(currentTime)}
           onChange={handleDateTimeInput}
           className="datetime-input"
         />
       </div>
+
 
       <div className="preset-dropdown-container">
         <button 
