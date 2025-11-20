@@ -85,7 +85,7 @@ export default function PlanetCanvas({ lat, lon, setSelectedPlanet, time, resetK
     setLimitingMag(null);
     setBortleDescription(null);
     setBortleLevel(null);
-  }, [lat, lon, hasLoadedOnce]);
+  }, [lat, lon]);
 
   useEffect(() => {
     if (lat == null || lon == null) return;

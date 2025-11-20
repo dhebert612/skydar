@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 
@@ -26,9 +25,6 @@ function ClickHandler({ onChange, bounds }) {
 }
 
 export default function MapLeaflet({ value, onChange, className }) {
-  useEffect(() => {
-    import('leaflet/dist/leaflet.css');
-  }, []);
   // Montreal default coords
   const center = value ? [value.lat, value.lng] : [45.5017, -73.5673];
   const defaultZoom = 11;

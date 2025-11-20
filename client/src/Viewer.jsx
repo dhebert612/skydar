@@ -43,7 +43,6 @@ export default function Viewer({ planet, viewRef }) {
 
   const fov = 45;
 
-  // Keep lazy loading logic using intersection observer
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
@@ -62,6 +61,7 @@ export default function Viewer({ planet, viewRef }) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [viewRef]);
+
 
   return (
     <section className="viewerPanel viewerPanel--wide" ref={viewRef}>
@@ -82,6 +82,7 @@ export default function Viewer({ planet, viewRef }) {
               <directionalLight position={[5, 5, 5]} intensity={1.1} />
 
               <Suspense fallback={<Html center>Loading…</Html>}>
+                <Environment preset="sunset" />
                 <PlanetSphere
                   textureURL={textureURL}
                   rotationHours={rotationHours}
