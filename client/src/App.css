@@ -720,9 +720,9 @@ body {
 }
 
 .map-wrapper {
-  height: 60vh;
+  height: 75vh;
   min-height: 300px;
-  width: 100%;
+  width: 100
 }
 
 #planet-canvas {

@@ -166,7 +166,7 @@ export default function App() {
             </div>
           </div>
           <div className="quick-locations-container">
-            <h4 className="ql-title">Quick Location Presets</h4>
+            <h4 className="ql-title">Choose a location</h4>
 
             <QuickLocations
               onSelect={(loc) => setSelectedLocation({ lat: loc.lat, lng: loc.lng })}
